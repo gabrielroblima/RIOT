@@ -11,9 +11,17 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void coap_server_init(void);
 void coap_server_start(void);
 void coap_server_stop(void);
 bool coap_server_isrunning(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* COAP_SERVER_H */
