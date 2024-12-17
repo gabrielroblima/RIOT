@@ -153,19 +153,19 @@ Cryptographic Algorithm
 
 TinyContainer supports/uses the following algorithms:
 
-*** Hash
+### Hash
 
 - SHA256 (required)
 
-*** Mac
+### Mac
 
 - HMAC_SHA256 (not used yet)
 
-*** Signature
+### Signature
 
 - ED25519 (required)
 
-*** Encryption
+### Encryption
 
 - AES_128_CBC (not used yet)
 
