@@ -21,7 +21,7 @@ used to:
 
 * Configure TinyContainer
 * Create containers
-* Create endpoints (comming soon)
+* Create endpoints (coming soon)
 * Build the system
 
 To list all available commands, simply execute it without any arguments:
@@ -37,7 +37,7 @@ Below are the commands to run the default example on a dwm1001 board:
 ./tinycontainer generate all flash term
 ```
 
-For another board just add a `BOARD=<board_name>` directive on the commnand
+For another board just add a `BOARD=<board_name>` directive on the command
 line.
 
 The example adds several TinyContainer commands to the shell prompt:
