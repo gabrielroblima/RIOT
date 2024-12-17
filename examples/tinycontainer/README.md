@@ -121,6 +121,77 @@ with network and crypto activated
 | nrf9160dk                 | `xxxxxxxx`   | `xxxxxxxx`   | `xxxxxxxx`   |
 | others                    | :x:          | :x:          | :x:          |
 
+Security
+========
+
+> [!WARNING]
+> **The current implementation of the TinyContainer crypto backend
+> should not be used as is.**
+>
+> The crypto backend is still under development and may contain vulnerabilities
+> or incomplete features. Additionally, the current code includes a hard-coded
+> cryptographic key, which poses a significant security risk. Please refrain
+> from using it in production environments until further notice.
+
+CWT
+---
+
+Container Metadata depends on validation of some
+[Cbor Web Token](https://www.rfc-editor.org/info/rfc8392). TinyContainer
+currently only support CWT of type `COSE_Sign1` signed using ED25519 algorithm
+with a statically linked master key that is defined in the file
+`sys/tinycontainer/security/ed25519.h`.
+
+> [!NOTE]
+> TinyContainer currently does not correctly implement CWT control mechanisms.
+> Its signing and verification process doesn't rely on the construction of a
+> well-formated `Sig_structure` object as state in §4.4 of RFC 8152.
+
+
+Cryptographic Algorithm
+-----------------------
+
+TinyContainer supports/uses the following algorithms:
+
+*** Hash
+
+- SHA256 (required)
+
+*** Mac
+
+- HMAC_SHA256 (not used yet)
+
+*** Signature
+
+- ED25519 (required)
+
+*** Encryption
+
+- AES_128_CBC (not used yet)
+
+Cryptographic backend
+---------------------
+
+TinyContainer should be configured with one of the supported cryptographic
+backend. Currently, these backend are supported:
+
+- None
+- PSA
+
+The *None* cryptographic backend just mocks all cryptographic
+functions to positively validate all operations, and so effectively deactivate
+it. This is the default configuration. Note that metadata parsing is independent
+of the crypto backend. Also, you are not allowed to provide invalid metadata
+such as a non signed CWT.
+
+The *PSA* cryptographic backend uses RIOT implementation of [PSA Cryptographic
+API](https://doc.riot-os.org/group__sys__psa__crypto.html). To select it as
+cryptographic backend you have to setup it manually:
+
+```
+./tinycontainerctl setup set crypto on
+```
+
 Networking
 ==========
 
