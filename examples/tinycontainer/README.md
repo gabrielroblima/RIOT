@@ -125,8 +125,8 @@ Security
 ========
 
 > [!WARNING]
-> **The current implementation of the TinyContainer crypto backend
-> should not be used as is.**
+> **The current implementation of TinyContainer crypto backend should not be
+> used as is.**
 >
 > The crypto backend is still under development and may contain vulnerabilities
 > or incomplete features. Additionally, the current code includes a hard-coded
@@ -178,15 +178,14 @@ backend. Currently, these backend are supported:
 - None
 - PSA
 
-The *None* cryptographic backend just mocks all cryptographic
-functions to positively validate all operations, and so effectively deactivate
-it. This is the default configuration. Note that metadata parsing is independent
-of the crypto backend. Also, you are not allowed to provide invalid metadata
-such as a non signed CWT.
+The *None* cryptographic backend just mocks cryptographic functions to
+positively validate all operations, and so effectively deactivate it. This is
+the default configuration. Note that metadata parsing is independent of the
+crypto backend. Also, you are not allowed to provide any invalid metadata, such
+as a non signed CWT.
 
 The *PSA* cryptographic backend uses RIOT implementation of [PSA Cryptographic
-API](https://doc.riot-os.org/group__sys__psa__crypto.html). To select it as
-cryptographic backend you have to setup it manually:
+API](https://doc.riot-os.org/group__sys__psa__crypto.html). To used this cryptographic backend you have to setup it manually:
 
 ```
 ./tinycontainerctl setup set crypto on
