@@ -27,7 +27,6 @@
 #include "tinycontainer/runtime/runtime_impl.h"
 #include "runtime_rbpf.h"
 
-
 #define ENABLE_DEBUG 0
 #include "tinycontainer/debugging.h"
 
