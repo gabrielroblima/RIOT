@@ -13,11 +13,12 @@
 ; metadata
 ; ========
 
-metadata-tag = #6.6082514239057121876(metadata) ; decimal(hex("tinyPART")) gives 6082514239057121876
+metadata-tag = #6.6082514239057121876(metadata) ; decimal(hex("tinyPART")) gives
+                                                ; 6082514239057121876
 metadata = {
     metadata-container => bstr .cbor container
-    ? metadata-endpoints => bstr .cbor endpoints
-    ? metadata-security => bstr .cbor security
+    metadata-endpoints => bstr .cbor endpoints
+    metadata-security => bstr .cbor security
 }
 
 metadata-container = 1
@@ -30,40 +31,40 @@ metadata-security  = 3
 
 container = {
     container-uid => bstr
-    container-type => interpreter-types
-    container-syscall-mask => bstr .cbor cwt
+    runtime-type => runtime-types
+    syscall-mask => bstr .cbor cwt
 }
 
 container-uid = 1
-container-type = 2
-container-syscall-mask = 3
+runtime-type = 2
+syscall-mask = 3
 
-interpreter-types /= interpreter-undefined
-interpreter-types /= interpreter-native
-interpreter-types /= interpreter-shell
-interpreter-types /= interpreter-bpf
-interpreter-types /= interpreter-wasm
-interpreter-types /= interpreter-javacard-applet
-interpreter-types /= interpreter-javascript
-interpreter-types /= interpreter-python
+runtime-types /= runtime-undefined
+runtime-types /= runtime-native
+runtime-types /= runtime-shell
+runtime-types /= runtime-bpf
+runtime-types /= runtime-wasm
+runtime-types /= runtime-javacard-applet
+runtime-types /= runtime-javascript
+runtime-types /= runtime-python
 
 ; we don't know how to run the container code (e.g. before container building step)
-interpreter-undefined = 0
+runtime-undefined = 0
 
 ; the container code shall be run as native code on the IoT device
-interpreter-native = 1
+runtime-native = 1
 
 ; the container code is a list of commands in UTF-8 that can be run using IoT device shell
-interpreter-shell = 2
+runtime-shell = 2
 
 ; the container code shall be run as binary inside a virtual machine
-interpreter-bpf = 3               ; virtual machine is BPF
-interpreter-wasm = 4              ; virtual machine is WebAssembly
-interpreter-javacard-applet = 5   ; virtual machine is Java Card
+runtime-bpf = 3               ; virtual machine is BPF
+runtime-wasm = 4              ; virtual machine is WebAssembly
+runtime-javacard-applet = 5   ; virtual machine is Java Card
 
 ; the container code is a script to be run using an interpreter
-interpreter-javascript = 6        ; interpreter is ECMAScript
-interpreter-python = 7            ; interpreter is Python
+runtime-javascript = 6        ; interpreter is ECMAScript
+runtime-python = 7            ; interpreter is Python
 
 ; =========
 ; endpoints
@@ -76,7 +77,7 @@ endpoint = {
     ?peer-uid => bstr ; the peer-uid shall be set only for a container peer
     peer-endpoint-id => uint
     direction => &directions
-    ? endpoint-token => bstr .cbor cwt
+    ? authorization-code => bstr .cbor cwt
 }
 
 endpoint-id = 1
@@ -86,21 +87,23 @@ peer-uid = 3
 peer-endpoint-id = 4
 direction = 5
 directions = ( in: 0, out: 1, both: 2)
-endpoint-token = 6
+authorization-code = 6
 
 ; ========
 ; security
 ; ========
 
 security = [
-    start-max-duration: uint ; in ms
-    loop-period: uint        ; in ms
-    loop-max-duration: uint  ; in ms
-    loop-max-lifetime: uint  ; in number of loop call
-    stop-max-duration: uint  ; in ms
-    data-token: bstr .cbor cwt
-    code-token: bstr .cbor cwt
-    metadata-token: bstr .cbor cwt
+    start-exec-limit: uint           ; in ms
+    loop-call-period: uint           ; in ms
+    loop-exec-limit: uint            ; in ms
+    loop-max-calls: uint             ; in number of loop call
+    stop-exec-limit: uint            ; in ms
+    data-token: bstr .cbor cwt       ; claimset contains the data sha256
+    code-token: bstr .cbor cwt       ; claimset contains the code sha256
+    metadata-token: bstr .cbor cwt   ; claimset contains the metadata sha256
+                                     ; It shall be computed without the last 111
+                                     ; bytes required to store the CWT
 ]
 
 checksum = COSE_Mac / COSE_Sign
@@ -132,21 +135,21 @@ CWT_claimset /= CWT_BitMask
              /= CWT_Code
              /= CWT_Data
              /= CWT_Meta
-             /= nil ; for implicilty provided claimset (for future used)
+             /= nil       ; for implicilty provided claimset (for future used)
 
 CWT_BitMask = {
-    bitmask: bstr ; the least significant bit is located at position
-                  ; 0 of the rightmost byte.
+    bitmask: bstr         ; the least significant bit is located at position
+                          ; 0 of the rightmost byte.
 }
 CWT_Code = {
     sha256: bstr .size 32 ; the sha256 sum of the raw bytes of the container
                           ; code
-    ?keyid: bstr ; not yet implemented
+    ?keyid: bstr          ; not yet implemented
 }
 CWT_Data = {
     sha256: bstr .size 32 ; the sha256 sum of the raw bytes of the container
                           ; data
-    ?keyid: bstr ; not yet implemented
+    ?keyid: bstr          ; not yet implemented
 }
 CWT_Meta = {
     sha256: bstr .size 32 ; the sha256 sum of the raw bytes of the container
@@ -157,7 +160,7 @@ CWT_Meta = {
                           ; based on metadata bytes minus the last 111 bytes
                           ; (the size of the metadata token), and finally
                           ; replace the 111 last bytes with the metadata token.
-                          ; A 111-byte string conveniently filled with 0x00
+                          ; A 111-bytes string conveniently filled with 0x00
                           ; bytes can be used as fake metadata token.
 }
 

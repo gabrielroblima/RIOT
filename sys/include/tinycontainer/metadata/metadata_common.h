@@ -59,7 +59,7 @@ struct metadata_container {
     size_t raw_cbor_len;            /**< the size of the raw cbor data        */
     const uint8_t *uid;             /**< a pointer to the container uid       */
     size_t uid_len;                 /**< the size of the container uid        */
-    uint8_t type;                   /**< a pointer to the type of container   */
+    uint8_t type;                   /**< the container runtime to be used     */
     const uint8_t *syscall_mask;    /**< a pointer to the syscall_mask        */
     size_t syscall_mask_len;        /**< the size of the syscall_maxsk        */
 };
@@ -94,15 +94,15 @@ struct metadata_security {
     size_t raw_cbor_len;            /**< the size of the raw cbor data        */
     const uint8_t *cwt[3];          /**< the data, code and metadata CWT      */
     size_t cwt_size[3];             /**< the size of the CWTs                 */
-    uint32_t start_max_duration;    /**< how many time is allocated to the
+    uint32_t start_exec_limit;      /**< how many time is allocated to the
                                          container on_start() function        */
-    uint32_t loop_period;           /**< the frequency period the container
+    uint32_t loop_call_period;      /**< the frequency period the container
                                          on_loop() function is called         */
-    uint32_t loop_max_duration;     /**< how many time is allocated to the
+    uint32_t loop_exec_limit;       /**< how many time is allocated to the
                                          container on_loop() function         */
-    uint32_t loop_max_lifetime;     /**< the max number of time the container
+    uint32_t loop_max_calls;        /**< the max number of time the container
                                          on_loop() function is called         */
-    uint32_t stop_max_duration;     /**< how many time is allocated to the
+    uint32_t stop_exec_limit;       /**< how many time is allocated to the
                                          container on_stop() function         */
 };
 

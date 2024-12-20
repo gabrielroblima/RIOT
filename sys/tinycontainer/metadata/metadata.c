@@ -61,8 +61,8 @@ int _parse_key_bstr(nanocbor_value_t *data,
  *     metadata-tag = #6.6082514239057121876(metadata)
  *     metadata = {
  *         metadata-container => bstr .cbor container
- *         ? metadata-endpoints => bstr .cbor endpoints
- *         ? metadata-security => bstr .cbor security
+ *         metadata-endpoints => bstr .cbor endpoints
+ *         metadata-security => bstr .cbor security
  *     }
  *
  */
@@ -139,8 +139,8 @@ int metadata_parse(metadata_t *metadata,
  *
  *     container = {
  *         container-uid => bstr
- *         container-type => interpreter-types
- *         container-syscall-mask => bstr .cbor cwt
+ *         runtime-type => runtime-types
+ *         syscall-mask => bstr .cbor cwt
  *     }
  */
 int metadata_container_parse(metadata_container_t *metadata_container,
@@ -194,7 +194,7 @@ int metadata_container_parse(metadata_container_t *metadata_container,
 
         case METADATA_CONTAINER_TYPE:
             if (nanocbor_get_uint8(&map, &metadata_container->type) < 0) {
-                DEBUG("Could not get type value from container map");
+                DEBUG("Could not get runtime type value from container map");
                 return METADATA_INVALID_CBOR_STRUCTURE;
             }
             has.type = 1;
@@ -204,7 +204,8 @@ int metadata_container_parse(metadata_container_t *metadata_container,
             if (nanocbor_get_bstr(&map,
                                   &metadata_container->syscall_mask,
                                   &metadata_container->syscall_mask_len) < 0) {
-                DEBUG("Could not get syscall value from container map");
+                DEBUG("Could not get the cwt syscall mask value from the "
+                      "container map");
                 return METADATA_INVALID_CBOR_STRUCTURE;
             }
             has.syscall = 1;
@@ -235,9 +236,10 @@ int metadata_container_parse(metadata_container_t *metadata_container,
  *     endpoint = {
  *         endpoint-id => int
  *         peer-type => &peer-types
+ *         ?peer-uid => bstr
  *         peer-endpoint-id => int
  *         direction => &directions
- *         ? endpoint-token => bstr .cbor cwt
+ *         ? authorization-code => bstr .cbor cwt
  *     }
  *
  *     endpoint-id = 1
@@ -249,7 +251,7 @@ int metadata_container_parse(metadata_container_t *metadata_container,
  *     peer-endpoint-id = 4
  *     direction = 5
  *     directions = ( in: 0, out: 1, both: 2 )
- *     endpoint-token = 6
+ *     authorization-code = 6
  */
 
 /* parse endpoints array until founding endpoint_id.
@@ -452,38 +454,38 @@ int metadata_security_parse(metadata_security_t *metadata_security,
         return METADATA_INVALID_CBOR_STRUCTURE;
     }
 
-    /* parse the max duration for the on_start() function */
-    uint32_t *pvalue = &metadata_security->start_max_duration;
+    /* parse the limit of time given to the on_start() function to run */
+    uint32_t *pvalue = &metadata_security->start_exec_limit;
     if (nanocbor_get_uint32(&array, pvalue) < 0) {
-        DEBUG("start-max-duration not found!");
+        DEBUG("start-exec-limit not found!");
         return METADATA_INVALID_CBOR_STRUCTURE;
     }
 
     /* parse the period at which the on_loop() function is called */
-    pvalue = &metadata_security->loop_period;
+    pvalue = &metadata_security->loop_call_period;
     if (nanocbor_get_uint32(&array, pvalue) < 0) {
-        DEBUG("loop-period not found!");
+        DEBUG("loop-call-period not found!");
         return METADATA_INVALID_CBOR_STRUCTURE;
     }
 
-    /* parse the max duration for the on_loop() function */
-    pvalue = &metadata_security->loop_max_duration;
+    /* parse the limit of time given to the on_loop() function to run */
+    pvalue = &metadata_security->loop_exec_limit;
     if (nanocbor_get_uint32(&array, pvalue) < 0) {
-        DEBUG("loop-max-duration not found!");
+        DEBUG("loop-exec-limit not found!");
         return METADATA_INVALID_CBOR_STRUCTURE;
     }
 
-    /* parse the max lifetime for the on_loop() function */
-    pvalue = &metadata_security->loop_max_lifetime;
+    /* parse the max number of time the the on_loop() function can be called */
+    pvalue = &metadata_security->loop_max_calls;
     if (nanocbor_get_uint32(&array, pvalue) < 0) {
-        DEBUG("loop-max-lifetime not found!");
+        DEBUG("loop-max-calls not found!");
         return METADATA_INVALID_CBOR_STRUCTURE;
     }
 
-    /* parse the max duration for the on_stop() function */
-    pvalue = &metadata_security->stop_max_duration;
+    /* parse the limit of time given to the on_stop() function to run */
+    pvalue = &metadata_security->stop_exec_limit;
     if (nanocbor_get_uint32(&array, pvalue) < 0) {
-        DEBUG("stop-max-duration not found!");
+        DEBUG("stop-exec-limit not found!");
         return METADATA_INVALID_CBOR_STRUCTURE;
     }
 
