@@ -354,7 +354,11 @@ int tinycontainer_service_init(int service_prio, int container_prio)
         return -1;
     }
 
+#if IS_USED(MODULE_DRIVER_CRYPTOCELL_310)
+    static char service_stack[THREAD_STACKSIZE_DEFAULT * 3];
+#else
     static char service_stack[THREAD_STACKSIZE_SMALL * 4];
+#endif /* MODULE_DRIVER_CRYPTOCELL_310 */
 
     container_priority = container_prio;
 
