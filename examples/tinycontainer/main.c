@@ -73,8 +73,8 @@ static int search_value(const char *value, const char **array,
 
     /* searching the value string */
     for (index = 0; index < (int)array_size; index++) {
-        int len = strlen(array[index]);
-        if (strncmp(array[index], value, len) == 0) {
+        size_t len = strlen(array[index]);
+        if(strlen(value) == len && strncmp(array[index], value, len) == 0) {
             return index;
         }
     }
