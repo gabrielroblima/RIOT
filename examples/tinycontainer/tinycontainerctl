@@ -74,7 +74,7 @@ do_setup_set_board() {
 
 do_setup_set_nb_of_containers() {
     is_positive_number $1 \
-    && ${MY_SCRIPT_CONFIG} set ${MY_CONFIG_FILE} NB_OF_CONTAINERS $1 \
+    && ${MY_SCRIPT_CONFIG} set ${MY_CONFIG_FILE} NUMBER_OF_CONTAINERS $1 \
     || echo "invalid number of containers!"
 }
 
