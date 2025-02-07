@@ -17,6 +17,7 @@ MY_CONFIG_INC_FILE="${MY_CONFIG_DIR}/tinycontainer.config.inc"
 
 MY_SCRIPT_DIR="${MY_PATH}/scripts"
 MY_SCRIPT_CONFIG="${MY_SCRIPT_DIR}/tinycontainer_config.sh"
+MY_SCRIPT_ENDPOINT_CREATE="${MY_SCRIPT_DIR}/endpoint_create.sh"
 MY_SCRIPT_CONTAINER_CREATE="${MY_SCRIPT_DIR}/container_create.sh"
 MY_SCRIPT_LIST_SUBDIR="${MY_SCRIPT_DIR}/list_subdir.sh"
 
@@ -145,6 +146,10 @@ do_setup_init_default() {
     do_setup_set_networking_off
 }
 
+do_endpoint_create() {
+    ${MY_SCRIPT_ENDPOINT_CREATE} $1 ${MY_PATH}/io/$2
+}
+
 do_container_create() {
     runtime=$(do_setup_get_runtime 2>/dev/null | cut -d" " -f2)
     test "$runtime" != "wamr" -a \
@@ -153,6 +158,14 @@ do_container_create() {
     && echo "Please setup the runtime type first!" \
     && exit
     ${MY_SCRIPT_CONTAINER_CREATE} ${MY_PATH}/containers/$1 $runtime
+}
+
+do_endpoint_list() {
+    for ep in $(${MY_SCRIPT_LIST_SUBDIR} ${MY_PATH}/io); do
+        test -f ${MY_PATH}/io/${ep}/endpoint_id \
+        && cat ${MY_PATH}/io/${ep}/endpoint_id | tr "\n" "\t" \
+        && echo ${ep}
+    done
 }
 
 do_container_list() {
@@ -172,7 +185,7 @@ do_container_list() {
             test -f ${MY_PATH}/containers/${c}/${c}.c \
             && flags[0]="C"
         elif test "${runtime}" = "jerryscript" -a; then
-            test -f ${MY_PATH}/containers/${c}/${c}.c \
+            test -f ${MY_PATH}/containers/${c}/${c}.js \
             && flags[0]="C"
         fi
         test -f ${MY_PATH}/containers/${c}/${c}.data &&
@@ -183,23 +196,30 @@ do_container_list() {
     done |sort
 }
 
-do_container_build() {
-    runtime=$(do_setup_get_runtime 2>/dev/null | cut -d" " -f2)
-    test "${runtime}" != "wamr" -a \
-         "${runtime}" != "rbpf" -a \
-         "${runtime}" != "jerryscript" \
-    && echo "Please setup the runtime type first!" \
-    && exit
+	do_endpoint_build() {
+	    do_build ${MY_PATH}/io
+	}
 
-    do_build ${MY_PATH}/containers ${runtime}
-}
+	do_container_build() {
+	    runtime=$(do_setup_get_runtime 2>/dev/null | cut -d" " -f2)
+	    test "${runtime}" != "wamr" -a \
+		 "${runtime}" != "rbpf" -a \
+		 "${runtime}" != "jerryscript" \
+	    && echo "Please setup the runtime type first!" \
+	    && exit
 
-do_generate_makefile() {
-    ${MY_SCRIPT_CONFIG} make ${MY_CONFIG_FILE} ${MY_CONFIG_INC_FILE}
-}
+	    do_build ${MY_PATH}/containers ${runtime}
+	}
 
-do_generate_prebuild() {
-    case $1 in
+	do_generate_makefile() {
+	    ${MY_SCRIPT_CONFIG} make ${MY_CONFIG_FILE} ${MY_CONFIG_INC_FILE}
+	}
+
+	do_generate_prebuild() {
+	    case $1 in
+		e|endpoint)
+            do_endpoint_build
+            ;;
         c|containers)
             do_container_build
             ;;
@@ -243,6 +263,12 @@ do_usage_setup() {
     echo "  ${MY_NAME} s[etup] s[et] <directive> <value>"
 }
 
+do_usage_endpoint() {
+    echo "  ${MY_NAME} e[ndpoint] b[uild]"
+    echo "  ${MY_NAME} e[ndpoint] c[reate] <endpoint_peer_id> <endpoint_name>"
+    echo "  ${MY_NAME} e[ndpoint] l[ist]"
+}
+
 do_usage_container() {
     echo "  ${MY_NAME} c[container] b[uild]"
     echo "  ${MY_NAME} c[container] c[reate] <container_name>"
@@ -258,7 +284,7 @@ do_usage_generate() {
 do_usage() {
     local cmd
     if test $# -eq 0; then
-        cmd="setup container generate"
+        cmd="setup endpoint container generate"
     else
         cmd=$1
     fi
@@ -342,6 +368,26 @@ do_setup() {
     esac
 }
 
+do_endpoint() {
+    case $1 in
+        b|build)
+            shift
+            do_endpoint_build
+            ;;
+        c|create)
+            shift
+            do_endpoint_create $*
+            ;;
+        l|list)
+            shift
+            do_endpoint_list
+            ;;
+        *)
+            do_usage endpoint
+            ;;
+    esac
+}
+
 do_container() {
     case $1 in
         b|build)
@@ -392,6 +438,10 @@ case $1 in
     s|setup)
         shift
         do_setup $*
+        ;;
+    e|endpoint)
+        shift
+        do_endpoint $*
         ;;
     c|container)
         shift
