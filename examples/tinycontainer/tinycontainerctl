@@ -196,28 +196,28 @@ do_container_list() {
     done |sort
 }
 
-	do_endpoint_build() {
-	    do_build ${MY_PATH}/io
-	}
+do_endpoint_build() {
+    do_build ${MY_PATH}/io
+}
 
-	do_container_build() {
-	    runtime=$(do_setup_get_runtime 2>/dev/null | cut -d" " -f2)
-	    test "${runtime}" != "wamr" -a \
-		 "${runtime}" != "rbpf" -a \
-		 "${runtime}" != "jerryscript" \
-	    && echo "Please setup the runtime type first!" \
-	    && exit
+do_container_build() {
+    runtime=$(do_setup_get_runtime 2>/dev/null | cut -d" " -f2)
+    test "${runtime}" != "wamr" -a \
+         "${runtime}" != "rbpf" -a \
+         "${runtime}" != "jerryscript" \
+    && echo "Please setup the runtime type first!" \
+    && exit
 
-	    do_build ${MY_PATH}/containers ${runtime}
-	}
+    do_build ${MY_PATH}/containers ${runtime}
+}
 
-	do_generate_makefile() {
-	    ${MY_SCRIPT_CONFIG} make ${MY_CONFIG_FILE} ${MY_CONFIG_INC_FILE}
-	}
+do_generate_makefile() {
+    ${MY_SCRIPT_CONFIG} make ${MY_CONFIG_FILE} ${MY_CONFIG_INC_FILE}
+}
 
-	do_generate_prebuild() {
-	    case $1 in
-		e|endpoint)
+do_generate_prebuild() {
+    case $1 in
+        e|endpoint)
             do_endpoint_build
             ;;
         c|containers)
