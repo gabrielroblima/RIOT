@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024, Orange.
+ * Copyright (C) 2024-2025, Orange.
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -95,8 +95,8 @@ static inline void container_setrunning(container_t *container)
 
 static inline void container_setstopping(container_t *container)
 {
+    container->shared_memory.ro.should_terminate = true;
     container->flags |= CONTAINER_FLAGS_STOPPING;
-    container->flags &= ~CONTAINER_FLAGS_STOPPING;
 }
 
 static inline void container_setdeleting(container_t *container)

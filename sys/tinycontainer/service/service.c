@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2020-2024 Orange
+ * Copyright (C) 2020-2025 Orange
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -207,6 +207,7 @@ void *handler_service(void *arg)
             //memset(&containers[slot_id], 0, sizeof(container_t));
             containers[slot_id].id = slot_id;
             containers[slot_id].pid = container_pid;
+            containers[slot_id].shared_memory.ro.should_terminate = false;
             containers[slot_id].shared_memory.ro.period = 1000; /* in ms */
             containers[slot_id].natives_mask = memmgr_getsyscallmask(slot_id);
             LOG_PID_FUNC("slot_id=%ld, pid=%d\n", (unsigned long)slot_id,
@@ -218,9 +219,12 @@ void *handler_service(void *arg)
 
             LOG_PID_FUNC("type %d -> stop\n", service_msg_req.type);
 
-            LOG_PID_FUNC("not yet implemented\n");
+            /* value contains the slot_id */
+            slot_id = value;
 
-            response_type = ko;
+            container_setstopping(&containers[slot_id]);
+
+            response_type = ok;
             break;
 
         case is_running:

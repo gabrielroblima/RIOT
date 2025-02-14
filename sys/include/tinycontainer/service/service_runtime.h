@@ -1,6 +1,6 @@
 /**
  *
- * Copyright (C) 2024, Orange
+ * Copyright (C) 2024-2025, Orange
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -83,6 +83,7 @@ typedef struct {
  */
 typedef struct {
     struct {
+        bool should_terminate;  /**< the container is requested to stop    */
         uint32_t period;        /**< period between two loop() call in ms  */
     } ro;                       /**< read only part of the shared memory   */
     union {
