@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2020-2024 Orange
+ * Copyright (C) 2020-2025 Orange
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -45,7 +45,11 @@ static service_io_t *get_io(void)
 
 void native_log(char *msg)
 {
-    DEBUG("%s\n", msg);
+    if(msg[strlen(msg)-1] == '\n') {
+        DEBUG("%s", msg);
+    } else {
+        DEBUG("%s\n", msg);
+    }
 }
 
 int32_t native_open(uint32_t endpoint_id)
