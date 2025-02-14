@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2023-2024 Orange
+ * Copyright (C) 2023-2025 Orange
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -41,6 +41,7 @@
 
 #endif
 
+#include "io/endpoints.h"
 #include "containers/containers.h"
 
 #define SERVICE_PRIO     10
@@ -249,27 +250,73 @@ static int cmd_wait(int argc, char **argv)
     return 0;
 }
 
+static int cmd_io(int argc, char** argv)
+{
+    if (argc < 2) {
+        (void)puts("usage: io list|verbose");
+        (void)puts("usage: io <endpoint_peer_id> ...");
+        return 0;
+    }
+
+    /* verbose sub-command */
+    if (strcmp(argv[1], "verbose") == 0) {
+        io_driver_verbose();
+        return 0;
+    }
+
+    /* list sub-command */
+    if(strcmp(argv[1], "list") == 0) {
+        printf("List of registered containers:\n");
+        list_array(endpoints_name, sizeof(endpoints_name) / sizeof(char*));
+        return 0;
+    }
+
+    int index = search_value(argv[1], containers_name,
+                             sizeof(containers_name) / sizeof(char *));
+    if (index < 0) {
+        printf("Value '%s' was not registered!\n", argv[1]);
+        return 0;
+    }
+
+    /* endpoint-specific commands */
+    argc -= 2;
+    argv += 2;
+    endpoints_cmd[index](argc, argv);
+
+    return 0;
+}
+
 static const shell_command_t shell_commands[] = {
-    { "list",   "list registered",               cmd_list },
-    { "load",   "load container",                cmd_load },
-    { "unload", "unload container",              cmd_unload },
+    { "list",   "list registered containers",    cmd_list },
+    { "load",   "load a container",              cmd_load },
+    { "unload", "unload a container",            cmd_unload },
     { "start",  "start a loaded container",      cmd_start },
     { "stop",   "stop a stated container",       cmd_stop },
-    { "status", "status of a container",         cmd_status },
+    { "status", "status of a loaded container",  cmd_status },
     { "wait",   "let the container run a while", cmd_wait },
+    { "io",     "update endpoint",               cmd_io },
     { NULL, NULL, NULL }
 };
 
 int main(void)
 {
-    /* Start TinyContainer */
+    /* setup endpoints in IO driver */
+
+    for (unsigned int i = 0; i < sizeof(endpoints_id)/sizeof(uint32_t); i++) {
+        io_driver_add(endpoints_id[i], endpoints_read[i], endpoints_write[i]);
+    }
+    endpoints_init();
+
+    /* start TinyContainer */
 
     tinycontainer_init(CONTROLLER_PRIO, SERVICE_PRIO, CONTAINERS_PRIO,
                        &io_driver);
 
 #if IS_USED(MODULE_GCOAP)
+
     /* setup coap server */
     coap_server_init();
+
 #endif
 
     /* provides a shell */

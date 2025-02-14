@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Orange
+ * Copyright (C) 2024-2025 Orange
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -22,58 +22,186 @@
 
 #include <stdio.h>
 
-/* A rudimentary implementation to eval IO Driver functions */
-
+bool is_verbose = false;
 static int next_fd = 1000;
-static uint8_t next_byte = 0;
 
-static int io_open(uint32_t endpoint_id)
+typedef struct {
+    uint32_t id;
+    int fd;
+    int (*read)(uint8_t*, size_t);
+    int (*write)(uint8_t*, size_t);
+} ep_t;
+
+#define MAX_NB_OF_EP 10
+static ep_t eps[MAX_NB_OF_EP];
+static unsigned int nb_of_ep = 0;
+
+static inline bool is_epopen(ep_t * ep){
+    return (ep->fd != -1);
+}
+
+static ep_t * search_epbyid(uint32_t id) {
+    for (unsigned int i = 0; i < nb_of_ep; i++) {
+        if (eps[i].id == id) {
+            return &eps[i];
+        }
+    }
+
+    return NULL;
+}
+
+static ep_t * search_epbyfd(int fd) {
+    if (fd < 0) {
+        return NULL;
+    }
+
+    for (unsigned int i = 0; i < nb_of_ep; i++) {
+        if (eps[i].fd == fd) {
+            return &eps[i];
+        }
+    }
+
+    return NULL;
+}
+
+int io_driver_add(uint32_t endpoint_peer_id,
+                  int (*read)(uint8_t*, size_t),
+                  int (*write)(uint8_t*, size_t))
 {
-    printf("IO:%d: open %d\n", next_fd, (int)endpoint_id);
-    return next_fd++;
+    if (nb_of_ep > MAX_NB_OF_EP) {
+        return -1;
+    }
+
+    ep_t * ep = &eps[nb_of_ep];
+    ep -> fd = -1;
+    ep -> id = endpoint_peer_id;
+    ep -> read = read;
+    ep -> write = write;
+    nb_of_ep++;
+
+    return 0;
+}
+
+void io_driver_verbose(void) {
+    is_verbose = !is_verbose;
+}
+
+static int io_open(uint32_t endpoint_peer_id)
+{
+    ep_t * ep = search_epbyid(endpoint_peer_id);
+
+    if (ep != NULL && !is_epopen(ep)) {
+        if (is_verbose) {
+            printf("IO:%d:%ld: opening\n", next_fd, endpoint_peer_id);
+        }
+        ep->fd = next_fd++;
+        return ep->fd;
+    }
+
+    if(is_verbose) {
+        printf("IO::%d: ERROR: could not open\n", (int)endpoint_peer_id);
+    }
+
+    return -1;
 }
 
 static int io_close(int fd)
 {
-    printf("IO:%d: close\n", fd);
-    return 0;
+    ep_t * ep = search_epbyfd(fd);
+
+    if (ep != NULL) {
+        if (is_verbose) {
+            printf("IO:%d:%ld: close\n", fd, ep->id);
+        }
+        ep->fd = -1;
+        return 0;
+    }
+
+    if (is_verbose) {
+        printf("IO:%d:: ERROR: could not close\n", fd);
+    }
+
+    return -1;
 }
 
 static int io_read(int fd, uint8_t *buffer, size_t buffer_size)
 {
-    if (fd < 0) {
-        printf("IO:%d: read - error\n", fd);
+    ep_t * ep = search_epbyfd(fd);
+
+    if (ep == NULL) {
+        if(is_verbose) {
+            printf("IO:%d:: ERROR: read endpoint is not open", fd);
+        }
+        return -1;
+    } else if (ep -> read == NULL) {
+        if(is_verbose) {
+            printf("IO:%d:%ld: ERROR: no read() operation on this endpoint!\n",
+                   fd, ep->id);
+        }
         return -1;
     }
 
-    printf("IO:%d: read %d bytes\n", fd, buffer_size);
-    if (buffer_size > 0) {
-        for (int i = 0; i < (int)buffer_size; i++) {
-            buffer[i] = next_byte++;
-            printf("%02X ", buffer[i]);
+    int ret = ep->read(buffer, buffer_size);
+    if (ret > 0) {
+        if (is_verbose) {
+            printf("IO:%d:%ld: ", fd, ep->id);
+            for (int i = 0; i < ret; i++) {
+                printf("%02X ", buffer[i]);
+            }
+            printf("\n");
+            printf("IO:%d:%ld: %d bytes of %d have been read\n", fd, ep->id,
+                   ret, buffer_size);
         }
-        printf("\n");
+        return ret;
     }
 
-    return buffer_size;
+    if (is_verbose) {
+        printf("IO:%d:%ld: ERROR: "
+               "%d was returned when trying to read %d bytes\n",
+               fd, ep->id, ret, buffer_size);
+    }
+
+    return ret;
 }
 
 static int io_write(int fd, uint8_t *buffer, size_t buffer_size)
 {
-    if (fd < 0) {
-        printf("IO:%d: write - error\n", fd);
+    ep_t * ep = search_epbyfd(fd);
+
+    if (ep == NULL) {
+        if(is_verbose) {
+            printf("IO:%d:: ERROR: written endpoint is not open", fd);
+        }
+        return -1;
+    } else if (ep -> write == NULL) {
+        if(is_verbose) {
+            printf("IO:%d:%ld: ERROR: no write() operation on this endpoint!\n",
+                   fd, ep->id);
+        }
         return -1;
     }
 
-    printf("IO:%d: write %d bytes\n", fd, buffer_size);
-    if (buffer_size > 0) {
-        for (int i = 0; i < (int)buffer_size; i++) {
-            printf("%02X ", buffer[i]);
+    int ret = ep->write(buffer, buffer_size);
+    if (ret > 0) {
+        if (is_verbose) {
+            printf("IO:%d:%ld: ", fd, ep->id);
+            for (int i = 0; i < ret; i++) {
+                printf("%02X ", buffer[i]);
+            }
+            printf("\n");
+            printf("IO:%d:%ld: %d bytes of %d have been written\n", fd, ep->id,
+            ret, buffer_size);
         }
-        printf("\n");
+        return ret;
     }
 
-    return buffer_size;
+    if (is_verbose) {
+        printf("IO:%d:%ld: ERROR: "
+               "%d was returned when trying to write %d bytes\n",
+               fd, ep->id, ret, buffer_size);
+    }
+
+    return ret;
 }
 
 tinycontainer_io_driver_t io_driver = {

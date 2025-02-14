@@ -1,6 +1,6 @@
 # TinyContainer
 #
-#  Copyright (C) 2023-2024 Orange
+#  Copyright (C) 2023-2025 Orange
 #
 # This file is subject to the terms and conditions of the GNU Lesser
 # General Public License v2.1. See the file LICENSE in the top level
@@ -96,6 +96,9 @@ USEMODULE += shell
 USEMODULE += shell_cmds_default
 USEMODULE += ps
 USEMODULE += xtimer
+
+SRC += $(wildcard *.c)
+include $(CURDIR)/io/Makefile.include
 
 include $(RIOTBASE)/Makefile.include
 
