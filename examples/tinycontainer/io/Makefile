@@ -13,6 +13,7 @@ EP_H = $(shell for d in $(EP); do \
          && test -f "$${d}/endpoint_id" \
          && echo "$${d}/$${d}.h"; \
 done)
+EP_ID = $(foreach f,$(EP_H),$(dir $(f))endpoint_id)
 EP_C = $(EP_H:.h=.c)
 DIRS += $(shell for d in $(EP); do \
          test -f "$${d}/$${d}.c" \
@@ -29,9 +30,10 @@ all: $(ALL_H)
 debug:
 	echo "DIRS=$(DIRS)"
 	echo "EP_H=$(EP_H)"
+	echo "EP_ID=$(EP_ID)"
 	echo "ALL_H=$(ALL_H)"
 
-endpoints.h: $(EP_H)
+endpoints.h: $(EP_H) $(EP_ID)
 	> $@
 	echo "#include \"shell.h\"" >> $@
 	@for f in $(EP_H); do \

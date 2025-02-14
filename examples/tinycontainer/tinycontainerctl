@@ -227,6 +227,7 @@ do_generate_prebuild() {
             do_generate_makefile
             ;;
         a|all)
+            do_endpoint_build
             do_container_build
             do_generate_makefile
             ;;
