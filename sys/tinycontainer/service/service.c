@@ -77,12 +77,49 @@ static int get_container_slot_id_for_pid(int pid)
     return -1;
 }
 
+static void reset_container(int slot_id)
+{
+    LOG_ENTER();
+
+    /* Here we should used memset to clear the containers:
+     *
+     *     memset(&containers[slot_id], 0, sizeof(container_t));
+     *
+     * Currently this function is called in the runtime scope where the thread
+     * stack included in the container stucture is, firstly managed by the
+     * riot scheduler and, secondly, protected by the MPU.
+     *
+     * Hence, we could not just clear all the container structure. Also, until a
+     * better alternative is implemented, we just partially clear it.
+     *
+     * Please also refer to the comments inside the container_callback()
+     * function hereunder.
+     */
+    containers[slot_id].pid = 0;
+    containers[slot_id].flags = 0;
+    containers[slot_id].natives_mask = 0;
+    memset(&containers[slot_id].shared_memory, 0, sizeof(service_shared_mem_t));
+
+    LOG_EXIT();
+}
+
 static void container_callback(kernel_pid_t pid, void *caller_context)
 {
+    /* note: this function seems unsafe because it accesses variables of the
+     *       service's scope. It should probably be rewritten so that it is
+     *       performed using an IPC call.
+     */
+
     int slot_id = get_container_slot_id_for_pid(pid);
 
     if (&containers[slot_id] == caller_context) {
         container_setstopping(&containers[slot_id]);
+
+        /* note: it is even worse for the code below, which should definitely
+         *       move away from runtime scope.
+         */
+
+        reset_container(slot_id);
     }
 }
 
@@ -222,7 +259,7 @@ void *handler_service(void *arg)
             /* value contains the slot_id */
             slot_id = value;
 
-            container_setstopping(&containers[slot_id]);
+            containers[slot_id].shared_memory.ro.should_terminate = true;
 
             response_type = ok;
             break;

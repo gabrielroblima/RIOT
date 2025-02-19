@@ -95,8 +95,8 @@ static inline void container_setrunning(container_t *container)
 
 static inline void container_setstopping(container_t *container)
 {
-    container->shared_memory.ro.should_terminate = true;
     container->flags |= CONTAINER_FLAGS_STOPPING;
+    container->flags &= ~CONTAINER_FLAGS_RUNNING;
 }
 
 static inline void container_setdeleting(container_t *container)
