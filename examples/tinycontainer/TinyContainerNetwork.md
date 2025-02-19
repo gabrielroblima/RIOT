@@ -245,11 +245,14 @@ _none_
 #### CoAP Options in request:
 
 * ```OPTION_ACTION```, set to ```ACTION_STOP```
+* ```OPTION_UID```, container UID, as raw binary
 
 #### CoAP Response:
 
+* ```COAP_CODE_CHANGED```, the container has been stopped
 * ```COAP_CODE_METHOD_NOT_ALLOWED```, if method is not ```PUT```
-* ```COAP_CODE_NOT_IMPLEMENTED```, this method is not yet implemented
+* ```COAP_CODE_BAD_OPTION```, if the container uid is missing
+* ```COAP_CODE_INTERNAL_SERVER_ERROR```, if container can't be stopped
 
 ####  CoAP Options in response:
 

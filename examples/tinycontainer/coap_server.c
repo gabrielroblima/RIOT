@@ -42,8 +42,8 @@ enum { ACTION_LOAD          = 1,
        ACTION_STOP          = 4,
        ACTION_DELETE        = 5, };
 
-/* RFC7254 states that option numbers between 65000 and 65535 inclusive are reserved
- * for experiments.
+/* RFC7254 states that option numbers between 65000 and 65535 inclusive are
+ * reserved for experiments.
  */
 enum { OPTION_ACTION    = 65001,
        OPTION_METADATA  = 65002,
@@ -73,7 +73,8 @@ static struct {
  *           - 0 => container is not running
  *           - 1 => container is running
  */
-ssize_t _container_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len, coap_request_ctx_t *context)
+ssize_t _container_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len,
+                           coap_request_ctx_t *context)
 {
 
     (void)context;
@@ -113,7 +114,8 @@ ssize_t _container_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len, coap_reque
 
         /* retrieve container parts */
         uint8_t *metadata;
-        ssize_t metadata_size = coap_opt_get_opaque(pdu, OPTION_METADATA, &metadata);
+        ssize_t metadata_size = coap_opt_get_opaque(pdu, OPTION_METADATA,
+                                                    &metadata);
         uint8_t *data;
         ssize_t data_size = coap_opt_get_opaque(pdu, OPTION_DATA, &data);
         uint8_t *code;
@@ -124,8 +126,9 @@ ssize_t _container_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len, coap_reque
         }
 
         /* try to load the container */
-        if (tinycontainer_loadcontainer(metadata, metadata_size, data, data_size, code,
-                                        code_size) == true) {
+        if (tinycontainer_loadcontainer(metadata, metadata_size,
+                                        data, data_size,
+                                        code, code_size) == true) {
             /* success */
             DEBUG("[CoAP] new container loaded!\n");
             return gcoap_response(pdu, buf, len, COAP_CODE_CREATED);
@@ -133,7 +136,8 @@ ssize_t _container_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len, coap_reque
         else {
             /* failure */
             DEBUG("[CoAP] WARN: container loading failure!\n");
-            return gcoap_response(pdu, buf, len, COAP_CODE_INTERNAL_SERVER_ERROR);
+            return gcoap_response(pdu, buf, len,
+                                  COAP_CODE_INTERNAL_SERVER_ERROR);
         }
 
     case ACTION_START:
@@ -152,24 +156,7 @@ ssize_t _container_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len, coap_reque
             DEBUG("[CoAP] WARN: container uid is missing!\n");
             return gcoap_response(pdu, buf, len, COAP_CODE_BAD_OPTION);
         }
-        DEBUG("[CoAP] INFO: uid:%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c\n",
-              container_uid[0],
-              container_uid[1],
-              container_uid[2],
-              container_uid[3],
-              container_uid[4],
-              container_uid[5],
-              container_uid[6],
-              container_uid[7],
-              container_uid[8],
-              container_uid[9],
-              container_uid[10],
-              container_uid[11],
-              container_uid[12],
-              container_uid[13],
-              container_uid[14],
-              container_uid[15],
-              container_uid[16]);
+        DEBUG("[CoAP] INFO: uid:%.*s\n", ret, container_uid);
 
         /* try to start the container */
         if (tinycontainer_startcontainer(container_uid, ret) == true) {
@@ -180,7 +167,8 @@ ssize_t _container_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len, coap_reque
         else {
             /* failure */
             DEBUG("[CoAP] WARN: container starting failure!\n");
-            return gcoap_response(pdu, buf, len, COAP_CODE_INTERNAL_SERVER_ERROR);
+            return gcoap_response(pdu, buf, len,
+                                  COAP_CODE_INTERNAL_SERVER_ERROR);
         }
 
     case ACTION_IS_RUNNING:
@@ -222,9 +210,26 @@ ssize_t _container_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len, coap_reque
             return gcoap_response(pdu, buf, len, COAP_CODE_METHOD_NOT_ALLOWED);
         }
 
-        /* no yet implemented */
-        DEBUG("[CoAP] WARN: not yet implemented!\n");
-        return gcoap_response(pdu, buf, len, COAP_CODE_NOT_IMPLEMENTED);
+        /* retrieve container uid */
+        ret = coap_opt_get_opaque(pdu, OPTION_UID, &container_uid);
+        if (ret < 0) {
+            DEBUG("[CoAP] WARN: container uid is missing!\n");
+            return gcoap_response(pdu, buf, len, COAP_CODE_BAD_OPTION);
+        }
+        DEBUG("[CoAP] INFO: uid:%.*s\n", ret, container_uid);
+
+        /* try to stop the container */
+        if (tinycontainer_stopcontainer(container_uid, ret) == true) {
+            /* success */
+            DEBUG("[CoAP] container stopped!\n");
+            return gcoap_response(pdu, buf, len, COAP_CODE_CHANGED);
+        }
+        else {
+            /* failure */
+            DEBUG("[CoAP] WARN: fails to stop the container!\n");
+            return gcoap_response(pdu, buf, len,
+                                  COAP_CODE_INTERNAL_SERVER_ERROR);
+        }
 
     case ACTION_DELETE:
 
@@ -247,7 +252,8 @@ ssize_t _container_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len, coap_reque
     /* this line is never reached */
 }
 
-ssize_t _device_id_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len, coap_request_ctx_t *context)
+ssize_t _device_id_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len,
+                           coap_request_ctx_t *context)
 {
 
     (void)context;
@@ -278,7 +284,8 @@ ssize_t _device_id_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len, coap_reque
         }
         else {
             DEBUG("[COAP] WARN: more space in required in the CoAP payload!\n");
-            return gcoap_response(pdu, buf, len, COAP_CODE_INTERNAL_SERVER_ERROR);
+            return gcoap_response(pdu, buf, len,
+                                  COAP_CODE_INTERNAL_SERVER_ERROR);
         }
 
         break;
@@ -315,7 +322,8 @@ ssize_t _device_id_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len, coap_reque
 
 /* CoAP resources. Must be sorted by path (ASCII order). */
 static const coap_resource_t _resources[] = {
-    { "/container/", COAP_GET | COAP_POST | COAP_PUT | COAP_DELETE, _container_handler, NULL },
+    { "/container/", COAP_GET | COAP_POST | COAP_PUT | COAP_DELETE,
+      _container_handler, NULL },
     { "/device-id/", COAP_GET | COAP_POST, _device_id_handler, NULL },
 };
 
@@ -333,8 +341,8 @@ static gcoap_listener_t _listener = {
 void coap_server_init(void)
 {
     /* note: we don't check the returned value of the next functions : it is
-     * called once when the program started and we have tested the program on supported
-     * devices.
+     * called once when the program started and we have tested the program on
+     * supported devices.
      */
     gcoap_init();
     gcoap_register_listener(&_listener);
