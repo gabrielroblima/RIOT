@@ -89,17 +89,17 @@ void io_driver_verbose(void) {
 static int io_open(uint32_t endpoint_peer_id)
 {
     ep_t * ep = search_epbyid(endpoint_peer_id);
-
     if (ep != NULL && !is_epopen(ep)) {
         if (is_verbose) {
-            printf("IO:%d:%ld: opening\n", next_fd, endpoint_peer_id);
+            printf("IO:%d:%" PRIu32 ": opening\n", next_fd, endpoint_peer_id);
         }
         ep->fd = next_fd++;
         return ep->fd;
     }
 
     if(is_verbose) {
-        printf("IO::%d: ERROR: could not open\n", (int)endpoint_peer_id);
+        printf("IO::%" PRIu32 ": ERROR: could not open\n",
+               endpoint_peer_id);
     }
 
     return -1;
@@ -111,7 +111,7 @@ static int io_close(int fd)
 
     if (ep != NULL) {
         if (is_verbose) {
-            printf("IO:%d:%ld: close\n", fd, ep->id);
+            printf("IO:%d:%" PRIu32 ": close\n", fd, ep->id);
         }
         ep->fd = -1;
         return 0;
@@ -135,8 +135,8 @@ static int io_read(int fd, uint8_t *buffer, size_t buffer_size)
         return -1;
     } else if (ep -> read == NULL) {
         if(is_verbose) {
-            printf("IO:%d:%ld: ERROR: no read() operation on this endpoint!\n",
-                   fd, ep->id);
+            printf("IO:%d:%" PRIu32 ": ERROR: no read() operation on this"
+                   " endpoint!\n", fd, ep->id);
         }
         return -1;
     }
@@ -144,19 +144,20 @@ static int io_read(int fd, uint8_t *buffer, size_t buffer_size)
     int ret = ep->read(buffer, buffer_size);
     if (ret > 0) {
         if (is_verbose) {
-            printf("IO:%d:%ld: ", fd, ep->id);
+            printf("IO:%d:%" PRIu32 ": ", fd, ep->id);
             for (int i = 0; i < ret; i++) {
                 printf("%02X ", buffer[i]);
             }
             printf("\n");
-            printf("IO:%d:%ld: %d bytes of %d have been read\n", fd, ep->id,
+            printf("IO:%d:%" PRIu32 ": %d bytes of %d have been read\n",
+                   fd, ep->id,
                    ret, buffer_size);
         }
         return ret;
     }
 
     if (is_verbose) {
-        printf("IO:%d:%ld: ERROR: "
+        printf("IO:%d:%" PRIu32 ": ERROR: "
                "%d was returned when trying to read %d bytes\n",
                fd, ep->id, ret, buffer_size);
     }
@@ -175,8 +176,8 @@ static int io_write(int fd, uint8_t *buffer, size_t buffer_size)
         return -1;
     } else if (ep -> write == NULL) {
         if(is_verbose) {
-            printf("IO:%d:%ld: ERROR: no write() operation on this endpoint!\n",
-                   fd, ep->id);
+            printf("IO:%d:%" PRIu32 ": ERROR: no write() operation on this"
+                   " endpoint!\n", fd, ep->id);
         }
         return -1;
     }
@@ -184,19 +185,20 @@ static int io_write(int fd, uint8_t *buffer, size_t buffer_size)
     int ret = ep->write(buffer, buffer_size);
     if (ret > 0) {
         if (is_verbose) {
-            printf("IO:%d:%ld: ", fd, ep->id);
+            printf("IO:%d:%" PRIu32 ": ", fd, ep->id);
             for (int i = 0; i < ret; i++) {
                 printf("%02X ", buffer[i]);
             }
             printf("\n");
-            printf("IO:%d:%ld: %d bytes of %d have been written\n", fd, ep->id,
+            printf("IO:%d:%" PRIu32 ": %d bytes of %d have been written\n",
+                   fd, ep->id,
             ret, buffer_size);
         }
         return ret;
     }
 
     if (is_verbose) {
-        printf("IO:%d:%ld: ERROR: "
+        printf("IO:%d:%" PRIu32 ": ERROR: "
                "%d was returned when trying to write %d bytes\n",
                fd, ep->id, ret, buffer_size);
     }
