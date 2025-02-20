@@ -277,7 +277,7 @@ do_usage_container() {
 }
 
 do_usage_generate() {
-    echo "  ${MY_NAME} g[enerate] p[rebuild]"
+    echo "  ${MY_NAME} g[enerate] p[rebuild]" \
          " [a]ll|[e]ndpoint|[c]ontainers|[m]akefile"
     echo "  ${MY_NAME} g[enerate] b[uild] [make_arg...]"
     echo "  ${MY_NAME} g[enerate] a[ll] [make_args...]"
