@@ -218,10 +218,10 @@ static int cmd_status(int argc, char **argv)
     uid_len = strlen(containers_name[index]);
 
     if (tinycontainer_iscontainerrunning(uid, uid_len) ==  true) {
-        printf("container '%s' is started", containers_name[index]);
+        printf("container '%s' is started\n", containers_name[index]);
     }
     else {
-        printf("container '%s' is stopped", containers_name[index]);
+        printf("container '%s' is stopped\n", containers_name[index]);
     }
 
     return 0;
