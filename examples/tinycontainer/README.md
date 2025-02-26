@@ -33,8 +33,8 @@ To list all available commands, simply execute it without any arguments:
 Below are the commands to run the default example on a dwm1001 board:
 
 ```
-./tinycontainer setup init default
-./tinycontainer generate all flash term
+./tinycontainerctl setup init default
+./tinycontainerctl generate all flash term
 ```
 
 For another board just add a `BOARD=<board_name>` directive on the command
