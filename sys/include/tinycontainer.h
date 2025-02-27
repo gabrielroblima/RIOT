@@ -89,6 +89,14 @@ bool tinycontainer_loadcontainer(uint8_t *metadata, int metadata_size,
                                  uint8_t *code, int code_size);
 
 /**
+ * @brief unload a container
+ *
+ * @return bool (true if the container has been unloaded)
+ */
+bool tinycontainer_unloadcontainer(uint8_t *container_uid,
+                                   size_t container_len);
+
+/**
  * @brief start a container
  *
  * @return bool (true if the container has been started)
