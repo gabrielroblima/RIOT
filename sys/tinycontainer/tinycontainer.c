@@ -92,6 +92,18 @@ bool tinycontainer_loadcontainer(uint8_t *metadata, int metadata_size,
                            code, code_size);
 }
 
+bool tinycontainer_unloadcontainer(uint8_t *container_uid,
+                                   size_t container_uid_len)
+{
+    int slot_id = get_container_slot_id(container_uid, container_uid_len);
+
+    if (slot_id == -1) {
+        return false;
+    }
+
+    return controller_unload(slot_id);
+}
+
 bool tinycontainer_startcontainer(uint8_t *container_uid,
                                   size_t container_uid_len)
 {
