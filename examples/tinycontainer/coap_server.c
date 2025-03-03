@@ -239,9 +239,26 @@ ssize_t _container_handler(coap_pkt_t *pdu, uint8_t *buf, size_t len,
             return gcoap_response(pdu, buf, len, COAP_CODE_METHOD_NOT_ALLOWED);
         }
 
-        /* no yet implemented */
-        DEBUG("[CoAP] WARN: not yet implemented!\n");
-        return gcoap_response(pdu, buf, len, COAP_CODE_NOT_IMPLEMENTED);
+        /* retrieve container uid */
+        ret = coap_opt_get_opaque(pdu, OPTION_UID, &container_uid);
+        if (ret < 0) {
+            DEBUG("[CoAP] WARN: container uid is missing!\n");
+            return gcoap_response(pdu, buf, len, COAP_CODE_BAD_OPTION);
+        }
+        DEBUG("[CoAP] INFO: uid:%.*s\n", ret, container_uid);
+
+        /* try to unload the container */
+        if (tinycontainer_unloadcontainer(container_uid, ret) == true) {
+            /* success */
+            DEBUG("[CoAP] container unload!\n");
+            return gcoap_response(pdu, buf, len, COAP_CODE_CHANGED);
+        }
+        else {
+            /* failure */
+            DEBUG("[CoAP] WARN: fails to unload the container!\n");
+            return gcoap_response(pdu, buf, len,
+                                  COAP_CODE_INTERNAL_SERVER_ERROR);
+        }
 
     default:
 

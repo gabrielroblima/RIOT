@@ -275,7 +275,8 @@ _none_
 #### CoAP Response:
 
 * ```COAP_CODE_METHOD_NOT_ALLOWED```, if method is not ```DELETE```
-* ```COAP_CODE_NOT_IMPLEMENTED```, this method is not yet implemented
+* ```COAP_CODE_BAD_OPTION```, if the container uid is missing
+* ```COAP_CODE_INTERNAL_SERVER_ERROR```, if container can't be deleted
 
 ####  CoAP Options in response:
 
