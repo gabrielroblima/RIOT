@@ -130,9 +130,29 @@ static int cmd_load(int argc, char **argv)
 
 static int cmd_unload(int argc, char **argv)
 {
-    (void)argc;
-    (void)argv;
-    (void)puts("Not yet implemented!");
+    if (argc != 2) {
+        (void)puts("usage: load container");
+
+        return 0;
+    }
+
+    int index = search_value(argv[1], containers_name,
+                             sizeof(containers_name) / sizeof(char *));
+    if (index < 0) {
+        printf("Value '%s' was not registered!\n", argv[1]);
+
+        return 0;
+    }
+
+    uint8_t *uid = (uint8_t *)containers_name[index];
+    size_t uid_len = strlen(containers_name[index]);
+
+    if(tinycontainer_unloadcontainer(uid, uid_len)) {
+        printf("Container '%s' was unloaded\n", containers_name[index]);
+    } else {
+        printf("Error: could not unload container '%s'\n",
+               containers_name[index]);
+    }
 
     return 0;
 }
