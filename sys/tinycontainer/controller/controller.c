@@ -39,24 +39,25 @@ enum controller_msg_type {
     msg_type_stop           = 3,
     msg_type_isrunning      = 4,
     msg_type_loading        = 5,
-    msg_type_metadata_size  = 6,
-    msg_type_metadata       = 7,
-    msg_type_data_size      = 8,
-    msg_type_data           = 9,
-    msg_type_code_size      = 10,
-    msg_type_code           = 11,
-    msg_type_load_end       = 12,
-    msg_type_uid_len        = 13,
-    msg_type_uid            = 14,
-    msg_type_get_slot_id    = 15,
-    msg_type_io_open        = 16,
-    msg_type_io_close       = 17,
-    msg_type_io_read        = 18,
-    msg_type_io_write       = 19,
-    msg_type_io_fd          = 20,
-    msg_type_io_buffer      = 21,
-    msg_type_io_size        = 22,
-    msg_type_retry          = 23,
+    msg_type_unload         = 6,
+    msg_type_metadata_size  = 7,
+    msg_type_metadata       = 8,
+    msg_type_data_size      = 9,
+    msg_type_data           = 10,
+    msg_type_code_size      = 11,
+    msg_type_code           = 12,
+    msg_type_load_end       = 13,
+    msg_type_uid_len        = 14,
+    msg_type_uid            = 15,
+    msg_type_get_slot_id    = 16,
+    msg_type_io_open        = 17,
+    msg_type_io_close       = 18,
+    msg_type_io_read        = 19,
+    msg_type_io_write       = 20,
+    msg_type_io_fd          = 21,
+    msg_type_io_buffer      = 22,
+    msg_type_io_size        = 23,
+    msg_type_retry          = 24,
 };
 
 /* Message type */
@@ -69,6 +70,7 @@ const char *controller_msg_type_str[] = {
     "msg_type_stop",
     "msg_type_isrunning",
     "msg_type_loading",
+    "msg_type_unload",
     "msg_type_metadata_size",
     "msg_type_metadata",
     "msg_type_data_size",
@@ -330,6 +332,11 @@ static void *handler_controller(void *arg)
             }
             container_id = memmgr_newcontainer();
             loading_state = loading_started;
+            goto reply;
+
+        /* unload a container */
+        case msg_type_unload:
+            memmgr_freecontainer(container_id);
             goto reply;
 
         /* set container metadata size */
@@ -827,6 +834,16 @@ bool controller_load(uint8_t *metadata, int meta_size,
 
     return true;
 
+}
+
+bool controller_unload(int container_id)
+{
+    msg_t reply;
+    msg_t m = { .type = msg_type_unload, .content.value = container_id };
+
+    msg_send_receive(&m, &reply, controller_pid);
+
+    return reply.type == msg_type_ok;
 }
 
 int controller_get_slot_id(uint8_t *uid, size_t size)

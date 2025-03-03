@@ -75,6 +75,13 @@ bool controller_load(
     );
 
 /**
+ * @brief unload a container
+ *
+ * @return bool (true if the container has been unload)
+ */
+bool controller_unload(int container_id);
+
+/**
  * @brief get slot id for a container based on container uid
  *
  * @return int (container slot id if exist or -1 otherwise)
