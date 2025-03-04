@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2022-2024, Orange.
+ * Copyright (C) 2022-2025, Orange.
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -73,9 +73,9 @@ struct descriptor {
     uint8_t allocated    : 1;
     uint8_t meta_open    : 1;
     uint8_t code_open    : 1;
-    uint8_t code_sealed  : 1;   // once code has been opened, written and closed,
-                                // it is sealed. It can still be opened to be
-                                // read, but not written to.
+    uint8_t code_sealed  : 1;   // once code has been opened, written and
+                                // closed, it is sealed. It can still be opened
+                                // to be read, but not written to.
     uint8_t data_open    : 1;
 
     uint32_t meta_pos;
@@ -145,7 +145,8 @@ static struct descriptor *_fd_get_descriptor(file_descriptor_t fd);
 static struct container *_fd_get_container(file_descriptor_t fd);
 
 /* see [struct section_info] */
-static int _fd_get_section_info(file_descriptor_t fd, struct section_info *section_info);
+static int _fd_get_section_info(file_descriptor_t fd,
+                                struct section_info *section_info);
 
 /* is the data section ready to be written to? */
 static bool _is_data_writable(struct descriptor *descriptor);
@@ -157,7 +158,8 @@ static bool _is_code_writable(struct descriptor *descriptor);
 static bool _is_meta_writable(struct descriptor *descriptor);
 
 /* is the given section ready to be written to? */
-static bool _is_section_writable(struct descriptor *descriptor, enum section_type section_type);
+static bool _is_section_writable(struct descriptor *descriptor,
+                                 enum section_type section_type);
 
 /* is the data section ready to be read from? */
 static bool _is_data_readable(struct descriptor *descriptor);
@@ -169,7 +171,8 @@ static bool _is_code_readable(struct descriptor *descriptor);
 static bool _is_meta_readable(struct descriptor *descriptor);
 
 /* is the given section ready to be read from? */
-static bool _is_section_readable(struct descriptor *descriptor, enum section_type section_type);
+static bool _is_section_readable(struct descriptor *descriptor,
+                                 enum section_type section_type);
 
 #ifdef __cplusplus
 }

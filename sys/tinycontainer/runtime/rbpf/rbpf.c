@@ -98,7 +98,8 @@ runtime_handle_t runtime_create(memmgr_block_t *data, memmgr_block_t *code)
     }
 
     rbpf_application_setup(&new_handle->app, new_handle->stack,
-                           (const rbpf_application_t *)(void *)code->ptr, code->size);
+                           (const rbpf_application_t *)(void *)code->ptr,
+                           code->size);
 
     return new_handle;
 }

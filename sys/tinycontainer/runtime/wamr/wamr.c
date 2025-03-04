@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2022-2024 Orange
+ * Copyright (C) 2022-2025 Orange
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -31,7 +31,8 @@
 #include "wamr.h"
 #include "wamr_natives.h"
 
-#define GET_EXCEPTION(handle) (wasm_runtime_get_exception(handle->module_instance))
+#define GET_EXCEPTION(handle) \
+    (wasm_runtime_get_exception(handle->module_instance))
 
 static struct InterpHandle handles[MAX_HANDLES];
 static uint8_t handles_in_use = 0;
@@ -205,7 +206,8 @@ runtime_handle_t runtime_create(memmgr_block_t *data, memmgr_block_t *code)
     }
 
     /* Create an execution environment to go with our module instance */
-    new_handle->exec_env = wasm_runtime_create_exec_env(new_handle->module_instance, STACK_SIZE);
+    new_handle->exec_env = wasm_runtime_create_exec_env(
+        new_handle->module_instance, STACK_SIZE);
     if (!new_handle->exec_env) {
         goto container_create_fail;
     }

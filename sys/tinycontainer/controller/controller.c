@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2020-2024 Orange
+ * Copyright (C) 2020-2025 Orange
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -134,8 +134,10 @@ typedef int (*open_section_fn)(container_id_t);
 
 /**
  * @brief
- * @param expected_state   What is the expected state before starting the section
- * @param new_state        What the new state should be after the section is started
+ * @param expected_state   What is the expected state before starting the
+ *        section
+ * @param new_state        What the new state should be after the section is
+ *                         started
  * @param size             The size of the section
  * @param open_section     The function that opens the section
  * @return
@@ -147,17 +149,20 @@ static bool _start_section_write(
     open_section_fn open_section)
 {
     if (loading_state != expected_state) {
-        const char *expected_state_str = controller_loading_state_str[expected_state];
+        const char *expected_state_str =
+            controller_loading_state_str[expected_state];
         const char *new_state_str = controller_loading_state_str[new_state];
-        const char *loading_state_str = controller_loading_state_str[loading_state];
-        DEBUG_PID("ERROR: expected state '%s' before changing to '%s', but current state is '%s'\n",
-                  expected_state_str, new_state_str, loading_state_str);
+        const char *loading_state_str =
+            controller_loading_state_str[loading_state];
+        DEBUG_PID("ERROR: expected state '%s' before changing to '%s', "
+                  "but current state is '%s'\n", expected_state_str,
+                  new_state_str, loading_state_str);
         return false;
     }
 
     if (remaining_section_size != 0) {
-        DEBUG_PID("ERROR: previous section was not fully written, %d bytes left\n",
-                  remaining_section_size);
+        DEBUG_PID("ERROR: previous section was not fully written, "
+                  "%d bytes left\n", remaining_section_size);
         return false;
     }
 
@@ -169,9 +174,8 @@ static bool _start_section_write(
     /* open the section */
     fd = open_section(container_id);
     if (fd == -1) {
-        /* note: an uint32_t is not always an unsigned long on all board (e.g. native) */
-        DEBUG_PID("ERROR: failed to open section, container_id = %ld\n",
-                  (unsigned long)container_id);
+        DEBUG_PID("ERROR: failed to open section, container_id = %" PRIu32
+                  "\n", container_id);
         return false;
     }
 
@@ -192,13 +196,16 @@ static bool _start_section_write(
 /* takes expected_state and the byte
  * automatically closes the section if it is full
  */
-static bool _write_byte_to_section(enum controller_loading_state expected_state, char byte)
+static bool _write_byte_to_section(enum controller_loading_state expected_state,
+                                   char byte)
 {
     if (loading_state != expected_state) {
-        const char *expected_state_str = controller_loading_state_str[expected_state];
-        const char *loading_state_str = controller_loading_state_str[loading_state];
-        DEBUG_PID("ERROR: expected state '%s', but current state is '%s'\n", expected_state_str,
-                  loading_state_str);
+        const char *expected_state_str =
+            controller_loading_state_str[expected_state];
+        const char *loading_state_str =
+            controller_loading_state_str[loading_state];
+        DEBUG_PID("ERROR: expected state '%s', but current state is '%s'\n",
+                  expected_state_str, loading_state_str);
         return false;
     }
 
@@ -304,9 +311,8 @@ static void *handler_controller(void *arg)
             type != msg_type_code &&
             type != msg_type_metadata) {
             const char *type_str = controller_msg_type_str[type];
-            /* note: an uint32_t is not always an unsigned long (e.g. on native board) */
-            DEBUG_PID("-- received message: { pid: %d, type: %-22s, value: %ld }\n", sender_pid,
-                      type_str, (unsigned long)value);
+            DEBUG_PID("-- received message: { pid: %d, type: %-22s, "
+                      "value: %" PRIu32 " }\n", sender_pid, type_str, value);
         }
 
         switch (type) {
@@ -645,8 +651,8 @@ uid_fail:
         goto reply;
 
 io_fail:
-        /* we do not reset io.fd and io.size because the failure may be related a
-         * concurrent access from two containers
+        /* we do not reset io.fd and io.size because the failure may be related
+         * a concurrent access from two containers
          */
         reply_type = msg_type_ko;
 
@@ -813,7 +819,8 @@ bool controller_load(uint8_t *metadata, int meta_size,
      */
 
     /* try to send the metadata */
-    if (!_send_section(msg_type_metadata, metadata, msg_type_metadata_size, meta_size)) {
+    if (!_send_section(msg_type_metadata, metadata, msg_type_metadata_size,
+                       meta_size)) {
         return false;
     }
 

@@ -12,7 +12,8 @@
  * @{
  *
  * @file
- * @brief       TinyContainer Runtime sub-module implementation for native functions
+ * @brief       TinyContainer Runtime sub-module implementation for native
+ *              functions
  *
  * @author      Samuel legouix <samuel.legouix@orange.com>
  *

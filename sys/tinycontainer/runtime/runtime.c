@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2020-2024 Orange
+ * Copyright (C) 2020-2025 Orange
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -43,7 +43,8 @@ void *runtime_handler(void *arg)
     memmgr_block_t code;
 
     if (memmgr_getcontainer(&data, &code) < 0) {
-        DEBUG("runtime_handler: failed to retrieve container from memory manager\n");
+        DEBUG("runtime_handler: failed to retrieve container from memory "
+              "manager\n");
         return NULL;
     }
 

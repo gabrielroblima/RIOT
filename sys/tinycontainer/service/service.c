@@ -202,8 +202,8 @@ void *handler_service(void *arg)
         /* note: here the cast is mandatory because an uint32_t is not always
          *       an unsigned long (e.g. native board).
          */
-        LOG_PID_FUNC("new message received: type= %d, value= %ld\n", type,
-                     (unsigned long)value);
+        LOG_PID_FUNC("new message received: type= %d, value= %" PRIu32 "\n",
+                     type, value);
 
         /* container management */
 
@@ -222,8 +222,7 @@ void *handler_service(void *arg)
 
             /* check the running status of the container */
             if (is_container_running(slot_id)) {
-                LOG_PID_FUNC("Container %ld already started!\n",
-                             (unsigned long)slot_id);
+                LOG_PID_FUNC("Container %d already started!\n", slot_id);
                 response_type = ko;
                 break;
             }
@@ -247,8 +246,7 @@ void *handler_service(void *arg)
             containers[slot_id].shared_memory.ro.should_terminate = false;
             containers[slot_id].shared_memory.ro.period = 1000; /* in ms */
             containers[slot_id].natives_mask = memmgr_getsyscallmask(slot_id);
-            LOG_PID_FUNC("slot_id=%ld, pid=%d\n", (unsigned long)slot_id,
-                         container_pid);
+            LOG_PID_FUNC("slot_id=%d, pid=%d\n", slot_id, container_pid);
             response_type = ok;
             break;
 
@@ -317,7 +315,8 @@ void *handler_service(void *arg)
             uint32_t is_allowed = one_bit & containers[slot_id].natives_mask;
             if (!is_allowed) {
                 /* the container is not allowed  */
-                LOG_PID_FUNC("syscall_id %ld is not allowed to %d\n", (long)syscall_id, slot_id);
+                LOG_PID_FUNC("syscall_id %" PRIu32 " is not allowed to %d\n",
+                             syscall_id, slot_id);
                 response_type = ko;
                 break;
             }
@@ -333,7 +332,7 @@ void *handler_service(void *arg)
 
             case SERVICE_SYSCALL_OPEN:
 
-                LOG_PID_FUNC("syscall_id %ld -> OPEN\n", (long)syscall_id);
+                LOG_PID_FUNC("syscall_id %" PRIu32 " -> OPEN\n", syscall_id);
 
                 response_value = endpoint_open(container);
                 response_type = ok;
@@ -342,7 +341,7 @@ void *handler_service(void *arg)
 
             case SERVICE_SYSCALL_CLOSE:
 
-                LOG_PID_FUNC("syscall_id %ld -> CLOSE\n", (long)syscall_id);
+                LOG_PID_FUNC("syscall_id %" PRIu32 " -> CLOSE\n", syscall_id);
 
                 response_value = endpoint_close(container);
                 response_type = ok;
@@ -351,7 +350,7 @@ void *handler_service(void *arg)
 
             case SERVICE_SYSCALL_READ:
 
-                LOG_PID_FUNC("syscall_id %ld -> READ\n", (long)syscall_id);
+                LOG_PID_FUNC("syscall_id %" PRIu32 " -> READ\n", syscall_id);
 
                 response_value = endpoint_read(container);
                 response_type = ok;
@@ -360,7 +359,7 @@ void *handler_service(void *arg)
 
             case SERVICE_SYSCALL_WRITE:
 
-                LOG_PID_FUNC("syscall_id %ld -> READ\n", (long)syscall_id);
+                LOG_PID_FUNC("syscall_id %" PRIu32 " -> READ\n", syscall_id);
 
                 response_value = endpoint_write(container);
                 response_type = ok;
@@ -450,8 +449,8 @@ int service_getcontainerslotid(void)
 
     SERVICE_MSG_SEND_RECEIVE_INPLACE(&msg);
     if (msg.type == ok) {
-        LOG_PID_FUNC("container %ld is associated with pid %d\n",
-                     (unsigned long)msg.value, thread_getpid());
+        LOG_PID_FUNC("container %" PRIu32 " is associated with pid %d\n",
+                     msg.value, thread_getpid());
     }
     else {
         LOG_PID_FUNC("no container is associated with pid %d\n",

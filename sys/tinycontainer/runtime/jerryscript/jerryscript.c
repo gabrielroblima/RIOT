@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2020-2023 Orange
+ * Copyright (C) 2020-2025 Orange
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -164,7 +164,8 @@ runtime_handle_t runtime_create(memmgr_block_t *data, memmgr_block_t *code)
         DEBUG("[%d] EE container runtime can't parse code function [%d]\n",
               thread_getpid(), jerry_get_error_type(new_handler->looper));
 
-        jerry_value_t value = jerry_get_value_from_error(new_handler->looper, false);
+        jerry_value_t value = jerry_get_value_from_error(new_handler->looper,
+                                                         false);
         if (jerry_value_is_string(value)) {
             jerry_char_t buf[256];
             jerry_size_t size = jerry_get_string_size(value);
@@ -217,7 +218,8 @@ int runtime_on_loop(runtime_handle_t handler)
 
     /* run container */
     jerry_value_t ret_val =
-        jerry_call_function(my_handler->looper, jerry_create_undefined(), NULL, 0);
+        jerry_call_function(my_handler->looper, jerry_create_undefined(), NULL,
+                            0);
 
     if (jerry_value_is_error(ret_val)) {
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2022-2024 Orange
+ * Copyright (C) 2022-2025 Orange
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -65,14 +65,15 @@ int32_t wamr_native_close(wasm_exec_env_t exec_env, int32_t fd)
 bool register_natives(void)
 {
 #if defined(BOARD_NATIVE)
-#pragma message ( "The native board doesn't support registering wasm native functions!" )
+#pragma message ( "The native board doesn't support registering wasm native " \
+                  "functions!" )
     return true;
 #else
     DEBUG("Registering natives\n");
     static NativeSymbol native_symbols[] =
     {
         { "logger", wamr_native_log,   "($)",    NULL },
-        { "open",   wamr_native_open,  "(i)i",  NULL },
+        { "open",   wamr_native_open,  "(i)i",   NULL },
         { "read",   wamr_native_read,  "(i*~)i", NULL },
         { "write",  wamr_native_write, "(i*~)i", NULL },
         { "close",  wamr_native_close, "(i)i",   NULL },
@@ -80,7 +81,8 @@ bool register_natives(void)
 
     int n_native_symbols = ARRAY_SIZE(native_symbols);
 
-    if (wasm_runtime_register_natives("env", native_symbols, n_native_symbols)) {
+    if (wasm_runtime_register_natives("env", native_symbols, n_native_symbols))
+    {
         return true;
     }
 #endif /*BOARD_NATIVE*/

@@ -62,7 +62,7 @@ static runtime_handle_t handle_init(void);
  * @brief Free a handle, which includes freeing the WASM module, instance and
  *        code.
  *
- * @details This will also free the memory used by the container runtime if thisr
+ * @details This will also free the memory used by the container runtime if this
  *          is the last handle.
  *
  * @param[in] handle The handle to free.

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2020-2024 Orange
+ * Copyright (C) 2020-2025 Orange
  *
  * This file is subject to the terms and conditions of the GNU Lesser
  * General Public License v2.1. See the file LICENSE in the top level
@@ -791,7 +791,9 @@ uint32_t memmgr_getsyscallmask(int slot_id)
 
     /* Parse the CWT syscall_mask */
     cwt_t cwt;
-    if (cwt_parse(&cwt, container.syscall_mask, container.syscall_mask_len) == false) {
+    if (cwt_parse(&cwt,
+                  container.syscall_mask,
+                  container.syscall_mask_len) == false) {
         /* could not parse the CWT syscall mask */
         return 0;
     }
