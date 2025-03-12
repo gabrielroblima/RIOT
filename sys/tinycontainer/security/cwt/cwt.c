@@ -26,6 +26,55 @@
 #include "cwt_cbor.h"
 #include "nanocbor/nanocbor.h"
 
+#define VERIFIER_STRUCTURE_MAX_SIZE 255
+
+/* Local functions
+ * ---------------
+ */
+
+static bool do_verify(cwt_t *cwt, const crypto_key_t *key,
+                      crypto_algo_t algo, char* context)
+{
+    /* Generate the MAC_structure or Sig_structure according with RFC8152  */
+
+    uint8_t verifier_structure[VERIFIER_STRUCTURE_MAX_SIZE];
+    nanocbor_encoder_t enc;
+
+    nanocbor_encoder_init(&enc, verifier_structure, sizeof(verifier_structure));
+
+    /* only four item for COSE MAC0 or COSE Sign1 */
+    nanocbor_fmt_array(&enc, 4);
+
+    /* adding the context */
+    nanocbor_put_tstr(&enc, context);
+
+    /* adding the protected headers */
+    nanocbor_fmt_bstr(&enc, 0);
+
+    /* adding the protected attributes from application */
+    nanocbor_fmt_bstr(&enc, 0);
+
+    /* adding the payload */
+    nanocbor_put_bstr(&enc, cwt->claim_set, cwt->claim_set_size);
+
+   /* Verify the MAC_structure or Sig_structure */
+
+    switch (cwt->type) {
+    case CWT_TYPE_COSE_MAC0:
+        return crypto_mac_verify(key, algo,
+                                 verifier_structure, nanocbor_encoded_len(&enc),
+                                 cwt->security,  cwt->security_size);
+    case CWT_TYPE_UNKNOWN:
+    case CWT_TYPE_COSE_SIGN1:
+        return crypto_sign_verify(key, algo,
+                                  verifier_structure,
+                                  nanocbor_encoded_len(&enc),
+                                  cwt->security, cwt->security_size);
+    default:
+        return false;
+    }
+}
+
 /* Public functions
  * ----------------
  */
@@ -150,15 +199,11 @@ bool cwt_verify(cwt_t *cwt, const crypto_key_t *key, crypto_algo_t algo)
 {
     switch (cwt->type) {
     case CWT_TYPE_COSE_MAC0:
-        return crypto_mac_verify(key, algo,
-                                 cwt->claim_set, cwt->claim_set_size,
-                                 cwt->security, cwt->security_size);
+        return do_verify(cwt, key, algo, "MAC0");
     case CWT_TYPE_UNKNOWN:
-    /* SIGN1 is assumed */
+        /* SIGN1 is assumed */
     case CWT_TYPE_COSE_SIGN1:
-        return crypto_sign_verify(key, algo,
-                                  cwt->claim_set, cwt->claim_set_size,
-                                  cwt->security, cwt->security_size);
+        return do_verify(cwt, key, algo, "Signature1");
     case CWT_TYPE_COSE_ENCRYPT0:
     case CWT_TYPE_COSE_MAC:
     case CWT_TYPE_COSE_SIGN:
