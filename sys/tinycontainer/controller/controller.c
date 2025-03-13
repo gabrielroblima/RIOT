@@ -690,7 +690,7 @@ int tinycontainer_controller_init(int prio, controller_io_driver_t *driver)
     }
 
 #if IS_USED(MODULE_C25519)
-    static char controller_stack[THREAD_STACKSIZE_DEFAULT + 1024];
+    static char controller_stack[THREAD_STACKSIZE_DEFAULT + 1096];
 #elif IS_USED(MODULE_DRIVER_CRYPTOCELL_310)
     static char controller_stack[THREAD_STACKSIZE_DEFAULT * 3];
 #else
