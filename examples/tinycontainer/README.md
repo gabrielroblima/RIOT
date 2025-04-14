@@ -142,12 +142,6 @@ currently only support CWT of type `COSE_Sign1` signed using ED25519 algorithm
 with a statically linked master key that is defined in the file
 `sys/tinycontainer/security/ed25519.h`.
 
-> [!NOTE]
-> TinyContainer currently does not correctly implement CWT control mechanisms.
-> Its signing and verification process doesn't rely on the construction of a
-> well-formated `Sig_structure` object as state in §4.4 of RFC 8152.
-
-
 Cryptographic Algorithm
 -----------------------
 
