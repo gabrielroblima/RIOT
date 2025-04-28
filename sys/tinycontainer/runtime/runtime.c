@@ -70,7 +70,7 @@ void *runtime_handler(void *arg)
     while (!shared_memory->ro.should_terminate &&
            runtime_on_loop(handle) == 0) {
         ztimer_periodic_wakeup(ZTIMER_MSEC, &last_wakeup,
-                               shared_memory->ro.period);
+                               shared_memory->ro.loop_call_period);
     }
 
     runtime_on_stop(handle);

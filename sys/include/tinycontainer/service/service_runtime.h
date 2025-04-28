@@ -83,13 +83,17 @@ typedef struct {
  */
 typedef struct {
     struct {
-        bool should_terminate;  /**< the container is requested to stop    */
-        uint32_t period;        /**< period between two loop() call in ms  */
-    } ro;                       /**< read only part of the shared memory   */
+        bool should_terminate;     /**< the container is requested to stop    */
+        uint32_t start_exec_limit; /**< in ms                                 */
+        uint32_t loop_call_period; /**< in ms                                 */
+        uint32_t loop_exec_limit;  /**< in ms                                 */
+        uint32_t loop_max_calls;   /**< in number of loop call                */
+        uint32_t stop_exec_limit;  /**< in ms                                 */
+    } ro;                          /**< read only part of the shared memory   */
     union {
-        uint32_t syscall_id;    /**< a shortcut to io.syscall_id           */
-        service_io_t io;        /**< the structure for io operation        */
-    } rw;                       /**< read write part of the shared memory  */
+        uint32_t syscall_id;       /**< a shortcut to io.syscall_id           */
+        service_io_t io;           /**< the structure for io operation        */
+    } rw;                          /**< read write part of the shared memory  */
 } service_shared_mem_t;
 
 #ifdef __cplusplus
