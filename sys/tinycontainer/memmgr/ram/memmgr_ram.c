@@ -865,3 +865,65 @@ uint32_t memmgr_getsyscallmask(int slot_id)
 
     return syscall_mask;
 }
+
+typedef enum {
+    TIMING_START_EXEC_LIMIT,
+    TIMING_LOOP_CALL_PERIOD,
+    TIMING_LOOP_EXEC_LIMIT,
+    TIMING_LOOP_MAX_CALLS,
+    TIMING_STOP_EXEC_LIMIT
+} timing_constraint_t;
+
+static int32_t get_timing_constraint(int slot_id, timing_constraint_t constraint) {
+
+    metadata_t metadata;
+
+    if (metadata_parse(&metadata, containers[slot_id].meta,
+                       containers[slot_id].meta_len) != METADATA_OK) {
+        /* note: should not occur */
+        return -1;
+    }
+
+    metadata_security_t security;
+    if (metadata_security_parse(&security, metadata.security,
+                                metadata.security_len) != METADATA_OK) {
+        /* note: should not occur */
+        return -1;
+    }
+
+    switch (constraint) {
+    case TIMING_START_EXEC_LIMIT:
+        return security.start_exec_limit;
+    case TIMING_LOOP_CALL_PERIOD:
+        return security.loop_call_period;
+    case TIMING_LOOP_EXEC_LIMIT:
+        return security.loop_exec_limit;
+    case TIMING_LOOP_MAX_CALLS:
+        return security.loop_max_calls;
+    case TIMING_STOP_EXEC_LIMIT:
+        return security.stop_exec_limit;
+    }
+
+    return -1;
+}
+
+int32_t memmgr_getstartexeclimit(int slot_id) {
+    return get_timing_constraint(slot_id, TIMING_START_EXEC_LIMIT);
+}
+
+int32_t memmgr_getloopcallperiod(int slot_id) {
+    return get_timing_constraint(slot_id, TIMING_LOOP_CALL_PERIOD);
+}
+
+int32_t memmgr_getloopexeclimit(int slot_id) {
+    return get_timing_constraint(slot_id, TIMING_LOOP_EXEC_LIMIT);
+}
+
+int32_t memmgr_getloopmaxcalls(int slot_id) {
+    return get_timing_constraint(slot_id, TIMING_LOOP_MAX_CALLS);
+}
+
+int32_t memmgr_getstopexeclimit(int slot_id) {
+    return get_timing_constraint(slot_id, TIMING_STOP_EXEC_LIMIT);
+}
+
