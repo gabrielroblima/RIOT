@@ -244,8 +244,16 @@ void *handler_service(void *arg)
             containers[slot_id].id = slot_id;
             containers[slot_id].pid = container_pid;
             containers[slot_id].shared_memory.ro.should_terminate = false;
-            /* set the calling period to 1 second */
-            containers[slot_id].shared_memory.ro.loop_call_period = 1000;
+            containers[slot_id].shared_memory.ro.start_exec_limit =
+                memmgr_getstartexeclimit(slot_id);
+            containers[slot_id].shared_memory.ro.loop_call_period =
+                memmgr_getloopcallperiod(slot_id);
+            containers[slot_id].shared_memory.ro.loop_exec_limit =
+                memmgr_getloopexeclimit(slot_id);
+            containers[slot_id].shared_memory.ro.loop_max_calls =
+                memmgr_getloopmaxcalls(slot_id);
+            containers[slot_id].shared_memory.ro.stop_exec_limit =
+                memmgr_getstopexeclimit(slot_id);
             containers[slot_id].natives_mask = memmgr_getsyscallmask(slot_id);
             LOG_PID_FUNC("slot_id=%d, pid=%d\n", slot_id, container_pid);
             response_type = ok;
