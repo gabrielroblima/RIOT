@@ -1,6 +1,6 @@
 # TinyContainer
 #
-#  Copyright (C) 2023-2024 Orange
+#  Copyright (C) 2023-2025 Orange
 #
 # This file is subject to the terms and conditions of the GNU Lesser
 # General Public License v2.1. See the file LICENSE in the top level
@@ -33,6 +33,7 @@ ifneq (,$(filter tinycontainer,$(USEMODULE)))
   ifneq (,$(filter psa,$(TINYCONTAINER_CRYPTO)))
     USEMODULE += tinycontainer_security_crypto_psa
   endif
+  USEMODULE += tinycontainer_security_watchdog
 endif
 
 #submodules dependencies
@@ -47,6 +48,7 @@ endif
 
 ifneq (,$(filter tinycontainer_runtime,$(USEMODULE)))
   USEMODULE += tinycontainer_security_sthread
+  USEMODULE += tinycontainer_security_watchdog
   USEMODULE += ztimer
   USEMODULE += ztimer_msec
 endif
@@ -58,6 +60,11 @@ endif
 
 ifneq (,$(filter tinycontainer_security_cwt,$(USEMODULE)))
   USEPKG += nanocbor
+endif
+
+ifneq (,$(filter tinycontainer_security_watchdog,$(USEMODULE)))
+  USEPKG += ztimer
+  USEPKG += ztimer_msec
 endif
 
 ifneq (,$(filter tinycontainer_metadata,$(USEMODULE)))

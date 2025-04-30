@@ -1,6 +1,6 @@
 # TinyContainer
 #
-#  Copyright (C) 2023-2024 Orange
+#  Copyright (C) 2023-2025 Orange
 #
 # This file is subject to the terms and conditions of the GNU Lesser
 # General Public License v2.1. See the file LICENSE in the top level
@@ -33,6 +33,10 @@ endif
 
 ifneq (,$(filter tinycontainer_security_crypto,$(USEMODULE)))
   DIRS += security/crypto
+endif
+
+ifneq (,$(filter tinycontainer_security_watchdog,$(USEMODULE)))
+  DIRS += security/watchdog
 endif
 
 ifneq (,$(filter tinycontainer_security_sthread,$(USEMODULE)))
