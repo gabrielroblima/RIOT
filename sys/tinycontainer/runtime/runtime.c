@@ -19,13 +19,14 @@
  * @}
  */
 
-#define ENABLE_DEBUG 0
+#define ENABLE_DEBUG 1
 #include "debug.h"
 
 #include "tinycontainer/runtime/runtime.h"
 #include "tinycontainer/runtime/runtime_impl.h"
 #include "tinycontainer/memmgr/memmgr_runtime.h"
 #include "tinycontainer/service/service_runtime.h"
+#include "tinycontainer/security/watchdog/watchdog.h"
 
 #include "ztimer.h"
 
@@ -57,9 +58,20 @@ void *runtime_handler(void *arg)
         return NULL;
     }
 
-    runtime_on_start(handle);
-
     service_shared_mem_t *shared_memory = (service_shared_mem_t *)arg;
+
+    watchdog_t watchdog;
+    if (watchdog_arm(&watchdog, WATCHDOG_ACTION_KILL) != 0 ) {
+        DEBUG("runtime_handler: could not arm the watchdog");
+        return NULL;
+    }
+
+    if (watchdog_trigger(&watchdog, shared_memory->ro.start_exec_limit) != 0) {
+        DEBUG("runtime_handler: could not trigger the watchdog");
+        return NULL;
+    }
+    runtime_on_start(handle);
+    watchdog_reset(&watchdog);
 
     /* note: The documentation said that the clock shall be acquired.
      *       The code seems to work just like that. It would be necessary to
@@ -69,11 +81,27 @@ void *runtime_handler(void *arg)
 
     while (!shared_memory->ro.should_terminate &&
            runtime_on_loop(handle) == 0) {
+        if (watchdog_trigger(&watchdog,
+                             shared_memory->ro.loop_exec_limit) != 0) {
+            DEBUG("runtime_handler: could not trigger the watchdog");
+            return NULL;
+        }
+        if (runtime_on_loop(handle) != 0) {
+            watchdog_reset(&watchdog);
+            break;
+        }
+        watchdog_reset(&watchdog);
         ztimer_periodic_wakeup(ZTIMER_MSEC, &last_wakeup,
                                shared_memory->ro.loop_call_period);
     }
 
+    if (watchdog_trigger(&watchdog, shared_memory->ro.stop_exec_limit) != 0) {
+        DEBUG("runtime_handler: could not trigger the watchdog");
+        return NULL;
+    }
     runtime_on_stop(handle);
+    watchdog_reset(&watchdog);
+
     runtime_on_finalize(handle);
 
     return NULL;
