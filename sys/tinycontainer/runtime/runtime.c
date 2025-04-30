@@ -79,8 +79,9 @@ void *runtime_handler(void *arg)
      */
     uint32_t last_wakeup = ztimer_now(ZTIMER_MSEC);
 
+    uint32_t loop_max_calls = shared_memory->ro.loop_max_calls;
     while (!shared_memory->ro.should_terminate &&
-           runtime_on_loop(handle) == 0) {
+           loop_max_calls-- > 0 ) {
         if (watchdog_trigger(&watchdog,
                              shared_memory->ro.loop_exec_limit) != 0) {
             DEBUG("runtime_handler: could not trigger the watchdog");
