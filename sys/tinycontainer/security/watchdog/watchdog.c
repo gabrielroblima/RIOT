@@ -49,14 +49,19 @@ void kill_callback(void* arg) {
     } else if (watchdog->thread->status >= STATUS_SLEEPING) {
         /* the thread can't be killed yet */
         if (watchdog->retries < watchdog->max_retries) {
+            /* wait a little bit */
+            if(watchdog_trigger(watchdog, watchdog->retry_interval) != 0) {
+                /* fallback to an altervative mitigation approach */
+                sched_change_priority(watchdog->thread, THREAD_PRIORITY_IDLE -1);
+            }
         } else {
             /* fallback to an altervative mitigation approach */
             sched_change_priority(watchdog->thread, THREAD_PRIORITY_IDLE-1);
         }
     } else if (watchdog->thread->status == STATUS_ZOMBIE) {
-        /* */
+        /* the thread will not run anymore */
     } else /*STATUS_STOPPED*/ {
-        /* the thread is already killed. Nothing to do ! */
+        /* the thread is already killed */
     }
 
     irq_restore(state);
