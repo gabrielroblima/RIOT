@@ -19,7 +19,7 @@
  * @}
  */
 
-#define ENABLE_DEBUG 1
+#define ENABLE_DEBUG 0
 #include "debug.h"
 
 #include "tinycontainer/runtime/runtime.h"
@@ -55,6 +55,7 @@ void *runtime_handler(void *arg)
 
     if (!handle) {
         DEBUG("runtime_handler: failed to create container runtime\n");
+        runtime_on_finalize(handle);
         return NULL;
     }
 
@@ -63,11 +64,13 @@ void *runtime_handler(void *arg)
     watchdog_t watchdog;
     if (watchdog_arm(&watchdog, WATCHDOG_ACTION_KILL) != 0 ) {
         DEBUG("runtime_handler: could not arm the watchdog");
+        runtime_on_finalize(handle);
         return NULL;
     }
 
     if (watchdog_trigger(&watchdog, shared_memory->ro.start_exec_limit) != 0) {
         DEBUG("runtime_handler: could not trigger the watchdog");
+        runtime_on_finalize(handle);
         return NULL;
     }
     runtime_on_start(handle);
@@ -85,19 +88,23 @@ void *runtime_handler(void *arg)
         if (watchdog_trigger(&watchdog,
                              shared_memory->ro.loop_exec_limit) != 0) {
             DEBUG("runtime_handler: could not trigger the watchdog");
+            runtime_on_finalize(handle);
             return NULL;
         }
-        if (runtime_on_loop(handle) != 0) {
-            watchdog_reset(&watchdog);
+        int ret = runtime_on_loop(handle);
+        watchdog_reset(&watchdog);
+
+        /* to loop or not to loop... */
+        if (ret  != 0) {
             break;
         }
-        watchdog_reset(&watchdog);
         ztimer_periodic_wakeup(ZTIMER_MSEC, &last_wakeup,
                                shared_memory->ro.loop_call_period);
     }
 
     if (watchdog_trigger(&watchdog, shared_memory->ro.stop_exec_limit) != 0) {
         DEBUG("runtime_handler: could not trigger the watchdog");
+        runtime_on_finalize(handle);
         return NULL;
     }
     runtime_on_stop(handle);
