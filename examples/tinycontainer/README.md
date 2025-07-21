@@ -133,8 +133,13 @@ Security
 > cryptographic key, which poses a significant security risk. Please refrain
 > from using it in production environments until further notice.
 
-CWT
----
+Metadata and CWT
+----------------
+
+TinyContainer shall be provided with a well formatted Metadata. Please refer to
+the file under `sys/tinycontainer/metadata/doc`. An
+[extensive explation](containers/simple_container/simple_container.md) of how to
+construct metadata is provided for the WAMR example `simple_example`.
 
 Container Metadata depends on validation of some
 [Cbor Web Token](https://www.rfc-editor.org/info/rfc8392). TinyContainer
