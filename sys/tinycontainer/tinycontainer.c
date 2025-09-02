@@ -14,6 +14,7 @@
  * @brief       TinyContainer implementation
  *
  * @author      Samuel legouix <samuel.legouix@orange.com>
+ * @author      Bastien BUIL <bastien.buil@orange.com>
  *
  * @}
  */
@@ -24,6 +25,7 @@
 #include "tinycontainer/security/security.h"
 #include "tinycontainer/memmgr/memmgr.h"
 #include "tinycontainer/service/service.h"
+#include "riot_profiler.h"
 
 #define ENABLE_DEBUG 0
 #include "debug.h"
@@ -51,6 +53,10 @@ kernel_pid_t tinycontainer_init(uint8_t controller_prio,
 {
     kernel_pid_t pid;
 
+
+    profiler_start();
+
+    PROFILER_LOG("TINYCONTAINER_INIT");
     /* Intialiaze the security module */
 
     tinycontainer_security_init();
@@ -79,6 +85,7 @@ kernel_pid_t tinycontainer_init(uint8_t controller_prio,
     }
 
     DEBUG("TinyContainer started\n");
+    PROFILER_LOG("TINYCONTAINER_INIT_END");
 
     return pid;
 }
@@ -87,9 +94,13 @@ bool tinycontainer_loadcontainer(uint8_t *metadata, int metadata_size,
                                  uint8_t *data, int data_size,
                                  uint8_t *code, int code_size)
 {
-    return controller_load(metadata, metadata_size,
+    PROFILER_LOG("TINYCONTAINER_LOAD_CONTAINER");
+    bool result = controller_load(metadata, metadata_size,
                            data, data_size,
                            code, code_size);
+    
+    PROFILER_LOG("TINYCONTAINER_LOAD_CONTAINER_END");
+    return result;
 }
 
 bool tinycontainer_unloadcontainer(uint8_t *container_uid,
@@ -107,13 +118,16 @@ bool tinycontainer_unloadcontainer(uint8_t *container_uid,
 bool tinycontainer_startcontainer(uint8_t *container_uid,
                                   size_t container_uid_len)
 {
+    PROFILER_LOG("TINYCONTAINER_START_CONTAINER");
     int slot_id = get_container_slot_id(container_uid, container_uid_len);
 
     if (slot_id == -1) {
         return false;
     }
 
-    return controller_start(slot_id);
+    bool result = controller_start(slot_id);
+    PROFILER_LOG("TINYCONTAINER_START_CONTAINER_END");
+    return result;
 }
 
 bool tinycontainer_stopcontainer(uint8_t *container_uid,

@@ -15,6 +15,7 @@
  *
  * @author      Samuel legouix <samuel.legouix@orange.com>
  * @author      Gregory Holder <gregory.holder76@gmail.com>
+ * @author      Bastien BUIL <bastien.buil@orange.com>
  *
  * @}
  */
@@ -30,6 +31,7 @@
 #include "tinycontainer/security/cwt/cwt.h"
 #include "tinycontainer/security/crypto/crypto.h"
 #include "nanocbor/nanocbor.h"
+#include "riot_profiler.h"
 
 #include "memmgr_ram.h"
 
@@ -717,6 +719,7 @@ bool memmgr_check_metadata(container_id_t slot_id)
         return false;
     }
 
+    PROFILER_LOG("TINYCONTAINER_MEMMGR_CHECK_METADATA_END");
     /* we had successfully checked the metadata */
     return true;
 
@@ -774,6 +777,8 @@ int memmgr_getendpoint(int slot_id, uint32_t endpoint_id,
 
 uint32_t memmgr_getsyscallmask(int slot_id)
 {
+    PROFILER_LOG("TINYCONTAINER_MEMMGR_GETSYSCALLMASK");
+
     metadata_t metadata;
 
     if (metadata_parse(&metadata, containers[slot_id].meta,
