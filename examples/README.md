@@ -142,7 +142,7 @@ Here is a quick overview of the examples available in the RIOT:
 | [senml_saul](./advanced/senml_saul/README.md) | This example demonstrates the usage of the SAUL (Sensor Actuator Uber Layer) module with the SenML (Sensor Measurement Lists) format. |
 | [opendsme](./advanced/opendsme/README.md) | This example demonstrates the usage of the OpenDSME module in RIOT. |
 | [xipfs](./advanced/xipfs/README.md) | This example demonstrates the usage of XIPFS for creating and executing an executable file. |
-| [TinyContainer](./tinycontainer/README.md) | This example demonstrates the usage of TinyContainer framework. |
+| [TinyContainer](./advanced/tinycontainer/README.md) | This example demonstrates the usage of TinyContainer framework. |
 
 ## Examples from Guides
 
