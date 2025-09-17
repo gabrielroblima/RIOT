@@ -141,142 +141,75 @@ class MathRuleBetween(SpanRule):
         return self.rule.match(event, events)
 
 
-spanRuleDB: list[SpanRule] = [
-    MatchWithPrevious(
-        "TINYCONTAINER_INIT",
-        "TINYCONTAINER_INIT_END",
-        "tinycontainer;initTinyContainer",
-    ),
-    MatchWithPrevious(
-        "TINYCONTAINER_LOAD_CONTAINER",
-        "TINYCONTAINER_LOAD_CONTAINER_END",
-        "tinycontainer;loadContainer",
-    ),
-    MatchWithPrevious(
-        "TINYCONTAINER_MEMMGR_CHECK_METADATA",
-        "TINYCONTAINER_MEMMGR_CHECK_METADATA_END",
-        "tinycontainer;loadContainer;checkMetadata",
-    ),
-    MatchWithPrevious(
-        "TINYCONTAINER_START_CONTAINER",
-        "TINYCONTAINER_START_CONTAINER_END",
-        "tinycontainer;startContainer",
-    ),
-    # Runtime events
-    MatchWithPrevious(
-        "TINYCONTAINER_CONTAINER_THREAD_CREATED",
-        "TINYCONTAINER_CONTAINER_LOADED",
-        "tinycontainer;runtime;loadContainerInRuntime",
-    ),
-    MatchWithPrevious(
-        "TINYCONTAINER_CONTAINER_LOADED",
-        "TINYCONTAINER_RUNTIME_STARTED",
-        "tinycontainer;runtime;initWatchDogs",
-    ),
-    MatchWithPrevious(
-        "TINYCONTAINER_RUNTIME_STARTED",
-        "TINYCONTAINER_CONTAINER_STARTED",
-        "tinycontainer;runtime;containerStartFunction",
-    ),
-    MatchWithPreviousUnless(
-        "TINYCONTAINER_CONTAINER_STARTED",
-        "TINYCONTAINER_CONTAINER_BEFORE_LOOP",
-        "TINYCONTAINER_CONTAINER_LOOP",
-        "tinycontainer;runtime;loopSetup",
-    ),
-    MatchWithPrevious(
-        "TINYCONTAINER_CONTAINER_BEFORE_LOOP",
-        "TINYCONTAINER_CONTAINER_LOOP",
-        "tinycontainer;runtime;containerLoop",
-    ),
-    MathRuleAsInstant(
-        MatchWithPreviousUnless(
-            "TINYCONTAINER_CONTAINER_LOOP",
-            "TINYCONTAINER_CONTAINER_BEFORE_LOOP",
-            "TINYCONTAINER_CONTAINER_STARTED",
-            "tinycontainer;runtime;waitLoop",
-        )
-    ),
-    MatchWithPrevious(
-        "TINYCONTAINER_CONTAINER_LOOP",
-        "TINYCONTAINER_RUNTIME_STOPPED",
-        "tinycontainer;runtime;runtimeStop",
-    ),
-    # Native In Loop Function
-    MathRuleBetween(
-        MatchWithPrevious(
-            "TINYCONTAINER_CONTAINER_NATIVE_OPEN",
-            "TINYCONTAINER_CONTAINER_NATIVE_OPEN_END",
-            "tinycontainer;runtime;containerLoop;nativeOpen",
-        ),
-        "TINYCONTAINER_CONTAINER_BEFORE_LOOP",
-        "TINYCONTAINER_CONTAINER_LOOP",
-    ),
-    MathRuleBetween(
-        MatchWithPrevious(
-            "TINYCONTAINER_CONTAINER_NATIVE_READ",
-            "TINYCONTAINER_CONTAINER_NATIVE_READ_END",
-            "tinycontainer;runtime;containerLoop;nativeRead",
-        ),
-        "TINYCONTAINER_CONTAINER_BEFORE_LOOP",
-        "TINYCONTAINER_CONTAINER_LOOP",
-    ),
-    MathRuleBetween(
-        MatchWithPrevious(
-            "TINYCONTAINER_CONTAINER_NATIVE_WRITE",
-            "TINYCONTAINER_CONTAINER_NATIVE_WRITE_END",
-            "tinycontainer;runtime;containerLoop;nativeWrite",
-        ),
-        "TINYCONTAINER_CONTAINER_BEFORE_LOOP",
-        "TINYCONTAINER_CONTAINER_LOOP",
-    ),
-    MathRuleBetween(
-        MatchWithPrevious(
-            "TINYCONTAINER_CONTAINER_NATIVE_CLOSE",
-            "TINYCONTAINER_CONTAINER_NATIVE_CLOSE_END",
-            "tinycontainer;runtime;containerLoop;nativeClose",
-        ),
-        "TINYCONTAINER_CONTAINER_BEFORE_LOOP",
-        "TINYCONTAINER_CONTAINER_LOOP",
-    ),
-    # Native In start Function
-    MathRuleBetween(
-        MatchWithPrevious(
-            "TINYCONTAINER_CONTAINER_NATIVE_OPEN",
-            "TINYCONTAINER_CONTAINER_NATIVE_OPEN_END",
-            "tinycontainer;runtime;containerStartFunction;nativeOpen",
-        ),
-        "TINYCONTAINER_RUNTIME_STARTED",
-        "TINYCONTAINER_CONTAINER_STARTED",
-    ),
-    MathRuleBetween(
-        MatchWithPrevious(
-            "TINYCONTAINER_CONTAINER_NATIVE_READ",
-            "TINYCONTAINER_CONTAINER_NATIVE_READ_END",
-            "tinycontainer;runtime;containerStartFunction;nativeRead",
-        ),
-        "TINYCONTAINER_RUNTIME_STARTED",
-        "TINYCONTAINER_CONTAINER_STARTED",
-    ),
-    MathRuleBetween(
-        MatchWithPrevious(
-            "TINYCONTAINER_CONTAINER_NATIVE_WRITE",
-            "TINYCONTAINER_CONTAINER_NATIVE_WRITE_END",
-            "tinycontainer;runtime;containerStartFunction;nativeWrite",
-        ),
-        "TINYCONTAINER_RUNTIME_STARTED",
-        "TINYCONTAINER_CONTAINER_STARTED",
-    ),
-    MathRuleBetween(
-        MatchWithPrevious(
-            "TINYCONTAINER_CONTAINER_NATIVE_CLOSE",
-            "TINYCONTAINER_CONTAINER_NATIVE_CLOSE_END",
-            "tinycontainer;runtime;containerStartFunction;nativeClose",
-        ),
-        "TINYCONTAINER_RUNTIME_STARTED",
-        "TINYCONTAINER_CONTAINER_STARTED",
-    ),
-]
+class RuleLoader:
+    def loaderObjectHook(dictObj):
+        if "ruleType" not in dictObj:
+            return dictObj
+
+        match dictObj["ruleType"]:
+            case "MatchWithPrevious":
+                if all(
+                    field[0] in dictObj and isinstance(dictObj[field[0]], field[1])
+                    for field in [
+                        ("startEvent", str),
+                        ("endEvent", str),
+                        ("spanName", str),
+                    ]
+                ):
+                    return MatchWithPrevious(
+                        dictObj["startEvent"], dictObj["endEvent"], dictObj["spanName"]
+                    )
+                else:
+                    print(f"Invalid values for MatchWithPrevious: {dictObj}")
+            case "MatchWithPreviousUnless":
+                if all(
+                    field[0] in dictObj and isinstance(dictObj[field[0]], field[1])
+                    for field in [
+                        ("startEvent", str),
+                        ("endEvent", str),
+                        ("unlessEvent", str),
+                        ("spanName", str),
+                    ]
+                ):
+                    return MatchWithPreviousUnless(
+                        dictObj["startEvent"],
+                        dictObj["endEvent"],
+                        dictObj["unlessEvent"],
+                        dictObj["spanName"],
+                    )
+                else:
+                    print(f"Invalid values for MatchWithPreviousUnless: {dictObj}")
+            case "MathRuleAsInstant":
+                if all(
+                    field[0] in dictObj and isinstance(dictObj[field[0]], field[1])
+                    for field in [("subrule", SpanRule)]
+                ):
+                    return MathRuleAsInstant(dictObj["subrule"])
+                else:
+                    print(f"Invalid values for MathRuleAsInstant: {dictObj}")
+            case "MathRuleBetween":
+                if all(
+                    field[0] in dictObj and isinstance(dictObj[field[0]], field[1])
+                    for field in [
+                        ("subrule", SpanRule),
+                        ("parentStartEvent", str),
+                        ("parentEndEvent", str),
+                    ]
+                ):
+                    return MathRuleBetween(
+                        dictObj["subrule"],
+                        dictObj["parentStartEvent"],
+                        dictObj["parentEndEvent"],
+                    )
+                else:
+                    print(f"Invalid values for MathRuleBetween: {dictObj}")
+        return dictObj
+
+    def loadFile(file):
+        rulesObj = json.load(file, object_hook=RuleLoader.loaderObjectHook)
+        if "rules" in rulesObj and isinstance(rulesObj, list):
+            return rulesObj["rules"]
+        return []
 
 
 class SerialProfiler:
@@ -310,7 +243,7 @@ class SerialProfiler:
     def removeTimeFromMultiLevelSpan(spans: list[Span]):
         """
         This functions calculates times shared by its child span.
-        A child span is a span intersecting the parent span and having 
+        A child span is a span intersecting the parent span and having
         a spanName starting with the parent span name.
         """
         # TODO Optimized function: especially the required sort
@@ -328,33 +261,51 @@ class SerialProfiler:
                     span.sharedTimeWithChild += childSpan.getTime()
         spans.sort(key=lambda span: span.startTime)
 
-    def outputToFlamegraph(self):
+    def outputToFlamegraph(self, rulesDB, outputFile):
         spans: list[Span] = []
         print("Processing profiler events")
         print(self.events)
         for event in self.events:
-            for rule in spanRuleDB:
+            for rule in rulesDB:
                 span = rule.match(event, self.events)
                 if span:
                     spans.append(span)
         print(spans)
         SerialProfiler.removeTimeFromMultiLevelSpan(spans)
-        with open("flamegraph", "w") as f:
+        with open(outputFile, "w") as f:
             for span in spans:
                 time = span.getTime()
                 f.write(f"{span.spanName} {time}\n")
 
 
 def main():
-    """Parse arguments and run the serial terminal."""
-    parser = argparse.ArgumentParser(description="Serial terminal for ttyACM devices")
-    parser.add_argument("filename", "")
+    """RIOT Profiler read to extract from terminal output"""
+    parser = argparse.ArgumentParser(description="RIOT Profiler Reader")
+    parser.add_argument(
+        "filename", help="File containing the terminal output with !Profiler line"
+    )
+    parser.add_argument(
+        "ruleFile",
+        help="File containing rule for creating the span. Default value is rules.json",
+        default="rules.json",
+        nargs="?",
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        help="Output file for the flamegraph",
+        default="flamegraph",
+        nargs="?",
+    )
     args = parser.parse_args()
-    profiler = SerialProfiler()
-    with open(args.filename, "r", encoding="utf-8") as file:
-        for line in file:
-            profiler.handle_line(line)
-    profiler.outputToFlamegraph()
+    with open(args.ruleFile) as file:
+        profiler = SerialProfiler()
+        rulesDB = RuleLoader.loadFile(file)
+        with open(args.filename, "r", encoding="utf-8") as file:
+            for line in file:
+                profiler.handle_line(line)
+
+        profiler.outputToFlamegraph(rulesDB, args.output)
 
 
 if __name__ == "__main__":
