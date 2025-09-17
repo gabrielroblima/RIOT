@@ -312,7 +312,7 @@ static int cmd_profiler_flush(int argc, char** argv)
 {
     (void)argc;
     (void)argv;
-    PROFILER_FLUSH();
+    RIOT_PROFILER_FLUSH();
     return 0;
 }
 

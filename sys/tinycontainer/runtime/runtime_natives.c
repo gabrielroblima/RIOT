@@ -120,7 +120,7 @@ int32_t native_get_data(uint32_t key, uint8_t *buf, uint32_t size) {
 
 int32_t native_open(uint32_t endpoint_id)
 {
-    PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_OPEN");
+    RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_OPEN");
     /* retrieve the io */
     service_io_t *io = get_io();
 
@@ -130,14 +130,14 @@ int32_t native_open(uint32_t endpoint_id)
 
     /* perform the open syscall */
     int32_t fd = service_syscall();
-    PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_OPEN_END");
+    RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_OPEN_END");
 
     return fd;
 }
 
 int32_t native_read(int32_t fd, uint8_t *buf, uint32_t size)
 {
-    PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_READ");
+    RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_READ");
     /* retrieve the io */
     service_io_t *io = get_io();
 
@@ -152,14 +152,14 @@ int32_t native_read(int32_t fd, uint8_t *buf, uint32_t size)
     if (nb_of_bytes > 0) {
         memcpy(buf, io->buffer, nb_of_bytes);
     }
-    PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_READ_END");
+    RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_READ_END");
 
     return nb_of_bytes;
 }
 
 int32_t native_write(int32_t fd, uint8_t *buf, uint32_t size)
 {
-    PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_WRITE");
+    RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_WRITE");
     /* retrieve the io */
     service_io_t *io = get_io();
 
@@ -171,14 +171,14 @@ int32_t native_write(int32_t fd, uint8_t *buf, uint32_t size)
 
     /* perform the syscall */
     int32_t nb_of_bytes =  service_syscall();
-    PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_WRITE_END");
+    RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_WRITE_END");
 
     return nb_of_bytes;
 }
 
 int32_t native_close(int32_t fd)
 {
-    PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_CLOSE");
+    RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_CLOSE");
     /* retrieve the io */
     service_io_t *io = get_io();
 
@@ -189,7 +189,7 @@ int32_t native_close(int32_t fd)
     /* perform the syscall */
     int32_t ret =  service_syscall();
 
-    PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_CLOSE_END");
+    RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_NATIVE_CLOSE_END");
 
     return ret;
 }

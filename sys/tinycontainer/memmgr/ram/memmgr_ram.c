@@ -719,7 +719,7 @@ bool memmgr_check_metadata(container_id_t slot_id)
         return false;
     }
 
-    PROFILER_LOG("TINYCONTAINER_MEMMGR_CHECK_METADATA_END");
+    RIOT_PROFILER_LOG("TINYCONTAINER_MEMMGR_CHECK_METADATA_END");
     /* we had successfully checked the metadata */
     return true;
 
@@ -777,7 +777,7 @@ int memmgr_getendpoint(int slot_id, uint32_t endpoint_id,
 
 uint32_t memmgr_getsyscallmask(int slot_id)
 {
-    PROFILER_LOG("TINYCONTAINER_MEMMGR_GETSYSCALLMASK");
+    RIOT_PROFILER_LOG("TINYCONTAINER_MEMMGR_GETSYSCALLMASK");
 
     metadata_t metadata;
 
