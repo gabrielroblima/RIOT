@@ -58,7 +58,6 @@ extern "C" {
 #define _PROFILER_LINE_TO_STRING2(x) #x
 #define _PROFILER_LINE_TO_STRING(x)  _PROFILER_LINE_TO_STRING2(x)
 
-
 /**
  * @def PROFILER_USE_DWT
  * 
@@ -119,6 +118,13 @@ void profiler_flush(void);
 
 #define PROFILER_CONCAT_EVENT(event_type) event_type "|" __FILE__ ":" _PROFILER_LINE_TO_STRING(__LINE__)
 
+/**
+ * @def PROFILER_LOG(event_type) 
+ * 
+ * @brief Register an event in the profiler with the given event type, an arg set to 0, the current thread pid, and the current clock tick
+ * If the event store is full, the event store will be flushed (events will be print to console)
+ * @param event_type a string with the name of the event
+ */
 #define PROFILER_LOG(event_type)                                         \
     do {                                                                 \
         if (PROFILER_ENABLE) {                                           \
@@ -126,6 +132,14 @@ void profiler_flush(void);
         }                                                                \
     } while (0)
 
+/**
+ * @def PROFILER_LOG_WITH_ARG(event_type, arg)
+ * 
+ * @brief Register an event in the profiler with the given event type and argument, the current thread pid, and the current clock tick
+ * If the event store is full, the event store will be flushed (events will be print to console)
+ * @param event_type a string with the name of the event
+ * @param arg the argument of the event (an int32)
+ */
 #define PROFILER_LOG_WITH_ARG(event_type, arg)                             \
     do {                                                                   \
         if (PROFILER_ENABLE) {                                             \
@@ -133,6 +147,11 @@ void profiler_flush(void);
         }                                                                  \
     } while (0)
 
+/**
+ * @def PROFILER_FLUSH() 
+ * 
+ * @brief Function to flush the event store and print the registered events in the console
+ */
 #define PROFILER_FLUSH()       \
     do {                       \
         if (PROFILER_ENABLE) { \

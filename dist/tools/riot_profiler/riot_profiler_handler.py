@@ -4,6 +4,8 @@
 # General Public License v2.1. See the file LICENSE in the top level
 # directory for more details.
 #
+# @author      Bastien Buil <bastien.buil@orange.com>
+#
 # TODO Manage time overload when tick doing full loop
 
 from dataclasses import dataclass
@@ -14,6 +16,10 @@ import argparse
 
 @dataclass
 class Span:
+    """
+    Time periode delemited by a startTime and a endTime
+    """
+
     startTime: int
     endTime: int
     spanName: str
@@ -48,6 +54,10 @@ Rules require that the events are ordered by time
 
 
 class MatchWithPrevious(SpanRule):
+    """
+    Rule to create a span when meeting endEvent and having previously met startEvent
+    """
+
     def __init__(self, startEvent, endEvent, spanName):
         self.startEvent: str = startEvent
         self.endEvent: str = endEvent
@@ -66,6 +76,10 @@ class MatchWithPrevious(SpanRule):
 
 
 class MatchWithPreviousUnless(SpanRule):
+    """
+    Rule to create a span when meeting endEvent and having previously met startEvent, unless another event (unlessEvent) has been met since having seen startEvent
+    """
+
     def __init__(self, startEvent, endEvent, unlessEvent, spanName):
         self.startEvent: str = startEvent
         self.endEvent: str = endEvent
@@ -87,6 +101,10 @@ class MatchWithPreviousUnless(SpanRule):
 
 
 class MathRuleAsInstant(SpanRule):
+    """
+    Rule to create a span using the given rule and making the created spans as instant (endTime = Start Time)
+    """
+
     def __init__(self, rule: SpanRule):
         self.rule = rule
 
@@ -99,10 +117,14 @@ class MathRuleAsInstant(SpanRule):
 
 
 class MathRuleBetween(SpanRule):
-    def __init__(self, rule: SpanRule, parentStart: str, parentEnd: str):
+    """
+    Create span using the given rule if the event to match is between parentStart and parentEnd events
+    """
+
+    def __init__(self, rule: SpanRule, parentStartEvent: str, parentEndEvent: str):
         self.rule = rule
-        self.parentStart = parentStart
-        self.parentEnd = parentEnd
+        self.parentStartEvent = parentStartEvent
+        self.parentEndEvent = parentEndEvent
 
     def match(self, event, events) -> Span:
         found = False
@@ -286,6 +308,11 @@ class SerialProfiler:
         return True
 
     def removeTimeFromMultiLevelSpan(spans: list[Span]):
+        """
+        This functions calculates times shared by its child span.
+        A child span is a span intersecting the parent span and having 
+        a spanName starting with the parent span name.
+        """
         # TODO Optimized function: especially the required sort
         spans.sort(reverse=True, key=lambda span: len(span.spanName))
         for span in spans:
@@ -301,7 +328,7 @@ class SerialProfiler:
                     span.sharedTimeWithChild += childSpan.getTime()
         spans.sort(key=lambda span: span.startTime)
 
-    def finish(self):
+    def outputToFlamegraph(self):
         spans: list[Span] = []
         print("Processing profiler events")
         print(self.events)
@@ -327,7 +354,7 @@ def main():
     with open(args.filename, "r", encoding="utf-8") as file:
         for line in file:
             profiler.handle_line(line)
-    profiler.finish()
+    profiler.outputToFlamegraph()
 
 
 if __name__ == "__main__":
