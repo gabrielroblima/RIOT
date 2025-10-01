@@ -78,6 +78,20 @@ extern "C" {
 void native_log(char *msg);
 
 /**
+ * @brief   retrieve the value int the data layer based on a key
+ *
+ * The function is blocking.
+ *
+ * @param[in]   key        the key item searched
+ * @param[out]  buf        the buffer to copy item value
+ * @param[in]   size       the size of buffer
+ *
+ * @return int32_t (A nonnegative value on success which is the number of item
+                    bytes, or -1 on error)
+ */
+int32_t native_get_data(uint32_t key, uint8_t *buf, uint32_t size);
+
+/**
  * @brief   open a file to exchange with a peer
  *
  * @param[in]   endpoint_id   endpoint identifier

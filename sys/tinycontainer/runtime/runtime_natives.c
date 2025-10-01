@@ -30,6 +30,8 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "nanocbor/nanocbor.h"
+
 #include "tinycontainer/runtime/runtime_natives.h"
 #include "tinycontainer/service/service_runtime.h"
 #include "tinycontainer/security/sthread/sthread.h"
@@ -44,6 +46,14 @@ static service_io_t *get_io(void)
     return io;
 }
 
+static memmgr_block_t *get_data(void)
+{
+    service_shared_mem_t *shared_mem;
+
+    shared_mem = (service_shared_mem_t *)sthread_getcalleecontext();
+    return &shared_mem->ro.data;
+}
+
 void native_log(char *msg)
 {
     if(msg[strlen(msg)-1] == '\n') {
@@ -51,6 +61,59 @@ void native_log(char *msg)
     } else {
         DEBUG("%s\n", msg);
     }
+}
+
+int32_t native_get_data(uint32_t key, uint8_t *buf, uint32_t size) {
+
+    /* retrieve the data memory block */
+    memmgr_block_t *data = get_data();
+
+    /* the data is key-value database encoded in a cbor map */
+    nanocbor_value_t db;
+    nanocbor_decoder_init(&db, data->ptr, data->size);
+    nanocbor_value_t items;
+    if(nanocbor_enter_map(&db, &items) < NANOCBOR_OK) {
+        /* invalid data format: a cbor map is required */
+        return -1;
+    }
+
+    /* now read the items of the CBOR map */
+    while (!nanocbor_at_end(&items)) {
+
+        /* first read the key */
+        uint32_t item_key;
+        if(nanocbor_get_uint32(&items, &item_key) < NANOCBOR_OK) {
+            /* could not get item key */
+            return -1;
+        }
+
+        /* check if the item key is matching the searched key */
+        if(item_key == key) {
+
+            /* the item key matched. Retrieving the item value */
+            const uint8_t *item_value = NULL;
+            size_t item_value_len = 0;
+            if(nanocbor_get_bstr(&items,
+                                 &item_value,
+                                 &item_value_len) < NANOCBOR_OK) {
+                /* could not get item value */
+                return -1;
+            }
+
+            /* checks that the buffer size if large enough */
+            if(item_value_len > size) {
+                /* provided buffer isn't large enough */
+                return -1;
+            }
+
+            /* copy item value to the buffer an return the item size */
+            memcpy(buf, item_value, item_value_len);
+            return item_value_len;
+        }
+    }
+
+    /* key wasn't found ! */
+    return -1;
 }
 
 int32_t native_open(uint32_t endpoint_id)
