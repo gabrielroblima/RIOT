@@ -21,8 +21,10 @@ used to:
 
 * Configure TinyContainer
 * Create containers
-* Create endpoints (coming soon)
-* Build the system
+* Create endpoints
+* Create io drivers
+* Manage container data
+* Build and flash the system
 
 To list all available commands, simply execute it without any arguments:
 
@@ -52,10 +54,54 @@ The example adds several TinyContainer commands to the shell prompt:
 
 You can also use the _ps_ command to display a table of threads.
 
-Supported Board
-===============
+Container definition
+====================
 
-The tables below show the number of containers supported in different
+In contrast to Docker, TinyContainer provides minimalist, lightweight containers
+with a security-first design, specifically engineered for constrained devices.
+
+First, TinyContainer was not designed to allow the creation of multiple
+container *instances* from a single container *image*. Indeed, only one
+*container identifier* serves both to identify the container *image* and its
+*instance*.
+
+A container *image* consists of three layers:
+
+- **The code layer**, which provides the container logic and must implement
+  three entry points: `on_start`, `on_loop`, and `on_stop`.
+- **The data layer**, is a key-value store encoded in CBOR.
+- **The metadata layer**, defines the container's runtime configuration
+  (UID, resources, endpoints, access tokens, scheduling constraints).
+
+Note that while the code and data layers can be reused across containers, the
+metadata layer uniquely defines each container instance.
+
+Container Data Management
+-------------------------
+
+The data layer of TinyContainer containers is a key-value database encoded in
+CBOR. You can manage it using the command-line utility `tinycontainerctl`.
+
+Before use, ensure you have installed the **mKVS** tool bundled with
+TinyContainer (locate at RIOT path: `dist/tools/mKVS`). This tool is written in
+python can be installed using `pip`:
+
+```shell
+$ cd <RIOT_ROOT>/dist/tools/mKVS
+$ pip install .
+```
+
+Once installed, you can use `tinycontainerctl`. For instance to list
+a container's data store, run:
+
+```shell
+$ ./tinycontainerctl container data simple_container list
+```
+
+Supported Boards
+================
+
+The tables below show the number of containers supported under different
 configurations for each supported boards.
 
 The first characters can be:
@@ -210,7 +256,7 @@ The supported CoAP commands are describes in the file
 License
 =======
 
-Copyright (C) 2023-2024 Orange
+Copyright (C) 2023-2025 Orange
 
 This file is subject to the terms and conditions of the GNU Lesser
 General Public License v2.1. See the file LICENSE in the top level
