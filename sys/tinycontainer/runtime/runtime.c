@@ -38,12 +38,14 @@ bool runtime_init(void)
 
 void *runtime_handler(void *arg)
 {
+    service_shared_mem_t *shared_memory = (service_shared_mem_t *)arg;
+
     /* retrieve the data and code part of the container */
 
-    memmgr_block_t data;
-    memmgr_block_t code;
+    memmgr_block_t *data = &shared_memory->ro.data;
+    memmgr_block_t *code = &shared_memory->ro.code;
 
-    if (memmgr_getcontainer(&data, &code) < 0) {
+    if (memmgr_getcontainer(data, code) < 0) {
         DEBUG("runtime_handler: failed to retrieve container from memory "
               "manager\n");
         return NULL;
@@ -51,15 +53,13 @@ void *runtime_handler(void *arg)
 
     /* create the container runtime */
 
-    runtime_handle_t handle = runtime_create(&data, &code);
+    runtime_handle_t handle = runtime_create(data, code);
 
     if (!handle) {
         DEBUG("runtime_handler: failed to create container runtime\n");
         runtime_on_finalize(handle);
         return NULL;
     }
-
-    service_shared_mem_t *shared_memory = (service_shared_mem_t *)arg;
 
     watchdog_t watchdog;
     if (watchdog_arm(&watchdog, WATCHDOG_ACTION_KILL) != 0 ) {
