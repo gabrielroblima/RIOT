@@ -35,6 +35,13 @@ void wamr_native_log(wasm_exec_env_t exec_env, char *msg)
     native_log(msg);
 }
 
+uint32_t wamr_native_getdata(wasm_exec_env_t exec_env, uint32_t key,
+                             uint8_t *buf, uint32_t size)
+{
+    (void)exec_env;
+    return native_get_data(key, buf, size);
+}
+
 int32_t wamr_native_open(wasm_exec_env_t exec_env, uint32_t endpoint_id)
 {
     (void)exec_env;
@@ -72,11 +79,12 @@ bool register_natives(void)
     DEBUG("Registering natives\n");
     static NativeSymbol native_symbols[] =
     {
-        { "logger", wamr_native_log,   "($)",    NULL },
-        { "open",   wamr_native_open,  "(i)i",   NULL },
-        { "read",   wamr_native_read,  "(i*~)i", NULL },
-        { "write",  wamr_native_write, "(i*~)i", NULL },
-        { "close",  wamr_native_close, "(i)i",   NULL },
+        { "logger",   wamr_native_log,     "($)",    NULL },
+        { "get_data", wamr_native_getdata, "(i*~)i", NULL },
+        { "open",     wamr_native_open,    "(i)i",   NULL },
+        { "read",     wamr_native_read,    "(i*~)i", NULL },
+        { "write",    wamr_native_write,   "(i*~)i", NULL },
+        { "close",    wamr_native_close,   "(i)i",   NULL },
     };
 
     int n_native_symbols = ARRAY_SIZE(native_symbols);

@@ -22,6 +22,7 @@
 #include <stdint.h>
 
 extern void logger(char *);
+extern int32_t get_data(uint32_t, uint8_t *, uint32_t);
 extern int32_t open(uint32_t);
 extern int32_t close(int32_t);
 extern int32_t read(int32_t, uint8_t *, uint32_t);
@@ -36,13 +37,14 @@ WASM_EXPORT void start(void)
 {
     logger("simple_container: starting\n");
     fd = open(123);
+    get_data(456, buf, 10);
 }
 
 WASM_EXPORT int loop(void)
 {
     logger("simple_container: looping\n");
-    read(fd, buf, 10);
     write(fd, buf, 10);
+    read(fd, buf, 10);
     return !nb--;
 }
 

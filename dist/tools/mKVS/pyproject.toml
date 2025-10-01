@@ -1,0 +1,37 @@
+#  Copyright (C) 2025 Orange
+#
+# This file is subject to the terms and conditions of the GNU Lesser
+# General Public License v2.1. See the file LICENSE in the top level
+# directory for more details.
+#
+# @author      Samuel legouix <samuel.legouix@orange.com>
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mKVS"
+version = "1.0.0"
+description = "mKVS - a minimalist Key Value Store"
+authors = [
+  { name = "Samuel Legouix", email = "samuel.legouix@orange.com"}
+]
+maintainers = [
+  { name = "Samuel Legouix", email = "samuel.legouix@orange.com"}
+]
+license = { text = "LGPL-2.1" }
+requires-python = ">=3.8"
+dependencies = [
+  "cbor2>=5.2,<6"
+]
+
+[project.urls]
+Homepage = "https://opensource.orange.com/fr/langages-fr/c-fr/tinycontainer/"
+Repository = "https://github.com/TinyPART/RIOT/tree/tinycontainer/dist/tools/mKVS"
+
+[project.scripts]
+mKVS = "mKVS:init"
+
+[tool.setuptools]
+py-modules = ["mKVS"]

@@ -167,10 +167,10 @@ static bool handle_destroy(runtime_handle_t handle)
 
 runtime_handle_t runtime_create(memmgr_block_t *data, memmgr_block_t *code)
 {
-    /* note: data usage is not yet implemented */
-    (void)data;
-
     LOG_ENTER();
+
+    /* we don't need data here */
+    (void)data;
 
     /* Generic error buffer into which potential errors can be written */
     char error_buf[128];

@@ -23,6 +23,8 @@ MY_SCRIPT_LIST_SUBDIR="${MY_SCRIPT_DIR}/list_subdir.sh"
 
 MY_CONTAINERS_DIR="${MY_PATH}/containers"
 
+MY_DATA_CMD=mKVS
+
 do_build() {
     pushd $1
     shift
@@ -174,7 +176,7 @@ do_container_list() {
          "${runtime}" != "rbpf" -a \
          "${runtime}" != "jerryscript" \
     && echo "Please setup the runtime type first!" \
-    && exit
+    && exit 1
 
     flags="---"
     for c in $(${MY_SCRIPT_LIST_SUBDIR} ${MY_PATH}/containers); do
@@ -194,6 +196,65 @@ do_container_list() {
           flags[2]="M"
         echo -e "${flags[0]}${flags[1]}${flags[2]}\t$c"
     done |sort
+}
+
+do_container_data() {
+    command -v ${MY_DATA_CMD} &>/dev/null || {
+        echo "Container data management requires the 'mKVS'. It can be" \
+             "installed from the RIOT 'dist/tools/mKVS' directory."
+        exit 1
+    }
+
+    if test $# -lt 2; then
+        do_usage_container
+        exit 1
+    fi
+
+    cmd=$1
+    container=$2
+    shift
+    shift
+
+    container_dir=${MY_PATH}/containers/${container}
+    test -d "${container_dir}" || {
+        echo "invalid container!"
+        exit 1
+    }
+
+    data_file=${MY_PATH}/containers/${container}/${container}.data
+
+
+    test -f "${data_file}" || {
+        echo -n "There is no data file for this container." \
+                "Let's try to create it..."
+        ${MY_DATA_CMD} create ${data_file} \
+        && echo " done!" \
+        || {
+            echo "fails!"
+            exit
+        }
+    }
+    case "$cmd" in
+        l|list)
+            # is going to be done below
+            ;;
+        a|add)
+            ${MY_DATA_CMD} add ${data_file} $* || exit 1
+            ;;
+        u|update)
+            ${MY_DATA_CMD} update ${data_file} $* || exit 1
+            ;;
+        d|del)
+            ${MY_DATA_CMD} delete ${data_file} $* || exit 1
+            ;;
+        *)
+            do_usage_container
+            exit 1
+            ;;
+    esac
+
+    echo "List of all data items for container '${container}':"
+    ${MY_DATA_CMD} list ${data_file}
 }
 
 do_endpoint_build() {
@@ -274,6 +335,11 @@ do_usage_container() {
     echo "  ${MY_NAME} c[container] b[uild]"
     echo "  ${MY_NAME} c[container] c[reate] <container_name>"
     echo "  ${MY_NAME} c[container] l[ist]"
+    echo "  ${MY_NAME} c[container] d[ata] l[ist] <container_name>"
+    echo "  ${MY_NAME} c[container] d[ata] a[dd] <container_name> <key> <hex>"
+    echo "  ${MY_NAME} c[container] d[ata] u[pdate]" \
+                 "<container_name> <key> <hex>"
+    echo "  ${MY_NAME} c[container] d[ata] d[el] <container_name> <key>"
 }
 
 do_usage_generate() {
@@ -399,6 +465,10 @@ do_container() {
         c|create)
             shift
             do_container_create $*
+            ;;
+        d|data)
+            shift
+            do_container_data $*
             ;;
         l|list)
             shift
