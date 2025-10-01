@@ -37,6 +37,8 @@
 
 #include <stdint.h>
 
+#include "tinycontainer/memmgr/memmgr_runtime.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -83,6 +85,8 @@ typedef struct {
  */
 typedef struct {
     struct {
+        memmgr_block_t code;       /**< the code layer of the container       */
+        memmgr_block_t data;       /**< the data layer of the container       */
         bool should_terminate;     /**< the container is requested to stop    */
         uint32_t start_exec_limit; /**< in ms                                 */
         uint32_t loop_call_period; /**< in ms                                 */
