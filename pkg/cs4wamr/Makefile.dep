@@ -1,0 +1,18 @@
+# TinyContainer
+#
+#  Copyright (C) 2025 Orange
+#
+# This file is subject to the terms and conditions of the GNU Lesser
+# General Public License v2.1. See the file LICENSE in the top level
+# directory for more details.
+
+# wamr_env
+ifneq (,$(filter wamr_env,$(USEMODULE)))
+include $(PKGDIRBASE)/cs4wamr/src/modules/wamr_env/Makefile.dep
+endif
+
+# multi_static
+ifneq (,$(filter static_context_switcher,$(USEMODULE)))
+#include $(PKGDIRBASE)/cs4wamr/src/modules/static_context_switcher/Makefile.dep
+endif
+
