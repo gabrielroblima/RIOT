@@ -21,6 +21,7 @@
 
 #include <stdio.h>
 #include "wasm_export.h"
+#include "wamr_env.h"
 #include "wamr_natives.h"
 
 #include "tinycontainer/runtime/runtime_natives.h"
@@ -69,11 +70,11 @@ int32_t wamr_native_close(wasm_exec_env_t exec_env, int32_t fd)
 }
 
 /* registering native functions */
-bool register_natives(void)
+bool register_natives(wamr_env_t *env)
 {
 #if defined(BOARD_NATIVE)
 #pragma message ( "The native board doesn't support registering wasm native " \
-                  "functions!" )
+    "functions!" )
     return true;
 #else
     DEBUG("Registering natives\n");
@@ -89,8 +90,12 @@ bool register_natives(void)
 
     int n_native_symbols = ARRAY_SIZE(native_symbols);
 
-    if (wasm_runtime_register_natives("env", native_symbols, n_native_symbols))
-    {
+    if (wamr_env_register_natives(
+            env,
+            "env",
+            native_symbols,
+            n_native_symbols
+            ) == 0) {
         return true;
     }
 #endif /*BOARD_NATIVE*/

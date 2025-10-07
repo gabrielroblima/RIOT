@@ -94,6 +94,7 @@ ifneq (,$(filter tinycontainer_runtime_wamr,$(USEMODULE)))
   USEMODULE += tinycontainer_runtime
   USEMODULE += tinycontainer_memmgr
   USEPKG += wamr
+  USEMODULE += wamr_env
 endif
 ifneq (,$(filter tinycontainer_runtime_jerryscript,$(USEMODULE)))
   USEMODULE += tinycontainer_runtime

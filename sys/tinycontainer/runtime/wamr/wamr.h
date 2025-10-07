@@ -23,6 +23,7 @@
 #define WAMR_H
 
 #include "wasm_export.h"
+#include "wamr_env.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -30,14 +31,49 @@
 extern "C" {
 #endif
 
+#ifdef TINYCONTAINER_NUMBER_OF_CONTAINERS
+#define MAX_HANDLES   TINYCONTAINER_NUMBER_OF_CONTAINERS
+#else
+#define MAX_HANDLES   3
+#endif
+
+#ifdef TINYCONTAINER_WAMR_ERROR_BUF_SIZE
+#define WAMR_ERROR_BUF_SIZE   TINYCONTAINER_WAMR_ERROR_BUF_SIZE
+#else
+#define WAMR_ERROR_BUF_SIZE   128
+#endif /* TINYCONTAINER_WAMR_ERROR_BUF_SIZE*/
+
+#ifdef TINYCONTAINER_WAMR_STACK_SIZE
+#define WAMR_STACK_SIZE   TINYCONTAINER_WAMR_STACK_SIZE
+#else
+#define WAMR_STACK_SIZE   1024
+#endif /* TINYCONTAINER_WAMR_STACK_SIZE*/
+
+#ifdef TINYCONTAINER_WAMR_GLOBAL_SIZE
+#define WAMR_GLOBAL_SIZE   TINYCONTAINER_WAMR_GLOBAL_SIZE
+#else
+#define WAMR_GLOBAL_SIZE   76
+#endif /* TINYCONTAINER_WAMR_GLOBAL_SIZE */
+
+#ifdef TINYCONTAINER_WAMR_HEAP_BUF_SIZE
+#define WAMR_HEAP_BUF_SIZE   TINYCONTAINER_WAMR_HEAP_BUF_SIZE
+#else
+/* Note: we found that wamr requires 250 bytes + 4800 bytes per container to be
+ *       able to run the container provided as example. Moreover, cs4wamr save
+ *       the wamr globals and the wamr error buffer into the heap of the wamr
+ *       instance.
+ */
+#define WAMR_HEAP_BUF_SIZE   (250 + 4800 * 1            /* wamr runtime     */ \
+                              + WAMR_GLOBAL_SIZE        /* wamr globals     */ \
+                              + WAMR_ERROR_BUF_SIZE     /* error buffer     */ \
+                              + 16 /* cs4wamr overhead */)
+#endif /* TINYCONTAINER_WAMR_HEAP_BUF_SIZE */
+
 struct InterpHandle {
     bool is_used;
-    wasm_module_t module;
-    wasm_module_inst_t module_instance;
-    wasm_exec_env_t exec_env;
-    wasm_function_inst_t start_func;
-    wasm_function_inst_t loop_func;
-    wasm_function_inst_t stop_func;
+    bool is_initialized;
+    wamr_env_t env;
+    uint8_t heap_buf[WAMR_HEAP_BUF_SIZE];
 };
 
 /**
@@ -60,17 +96,7 @@ static runtime_handle_t handle_init(void);
  */
 static bool handle_destroy(runtime_handle_t handle);
 
-#ifndef TINYCONTAINER_NUMBER_OF_CONTAINERS
-#define MAX_HANDLES 3
-#else
-#define MAX_HANDLES TINYCONTAINER_NUMBER_OF_CONTAINERS
-#endif
-
-#define STACK_SIZE 1024
-#define HEAP_SIZE 1024
-
 static bool runtime_init(void);
-static void runtime_destroy(void);
 
 #ifdef __cplusplus
 }
