@@ -15,4 +15,3 @@ endif
 ifneq (,$(filter static_context_switcher,$(USEMODULE)))
 #include $(PKGDIRBASE)/cs4wamr/src/modules/static_context_switcher/Makefile.dep
 endif
-
