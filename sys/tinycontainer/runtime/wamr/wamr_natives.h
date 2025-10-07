@@ -25,7 +25,9 @@
 extern "C" {
 #endif
 
-bool register_natives(void);
+#include "wamr_env.h"
+
+bool register_natives(wamr_env_t *);
 
 #ifdef __cplusplus
 }

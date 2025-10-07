@@ -29,21 +29,27 @@
 
 #include "tinycontainer/runtime/runtime_impl.h"
 #include "wamr.h"
+#include "wamr_env.h"
 #include "wamr_natives.h"
 
+/* macro to get the error message when a wamr_env function fails */
 #define GET_EXCEPTION(handle) \
-    (wasm_runtime_get_exception(handle->module_instance))
+        (wamr_env_get_error_buffer(&handle->env))
 
-static struct InterpHandle handles[MAX_HANDLES];
-static uint8_t handles_in_use = 0;
+/* cs4wamr module slot */
+#define CS4WAMR_MODULE_SLOT_ID 0
 
-/* note: the size should be globally configurable.
- *       Next, is the minimal size that seems required to be able to run
- *       the container provided as example
- */
-static char global_heap_buf[250 + 4800 * MAX_HANDLES] = { 0 };
+/* cs4wamr instance slot */
+#define CS4WAMR_INSTANCE_SLOT_ID 0
 
+/* cs4wamr functions slots */
+#define CS4WAMR_START_FUNC_SLOT_ID 0
+#define CS4WAMR_LOOP_FUNC_SLOT_ID 1
+#define CS4WAMR_STOP_FUNC_SLOT_ID 2
+
+static struct InterpHandle handles[MAX_HANDLES] = { 0 };
 static bool is_initialised = false;
+
 static bool runtime_init(void)
 {
     /* if already initialised, return early */
@@ -54,53 +60,13 @@ static bool runtime_init(void)
     /* clear our handles */
     memset(handles, 0, sizeof(handles));
 
-    /* initialize wamr */
-    static RuntimeInitArgs init_args = {
-// HACK: may be useful for some dev test
-//        .mem_alloc_type = Alloc_With_System_Allocator
-        .mem_alloc_type = Alloc_With_Pool,
-        .mem_alloc_option.pool.heap_buf = global_heap_buf,
-        .mem_alloc_option.pool.heap_size = sizeof(global_heap_buf),
-    };
-
-    if (!wasm_runtime_full_init(&init_args)) {
-        goto runtime_init_fail;
-    }
-
-    /* register the native functions */
-    if (!register_natives()) {
-        goto runtime_init_fail;
-    }
+    /* initialize wamr_env */
+    wamr_env_init();
 
     /* we are now initialized */
     is_initialised = true;
+
     return true;
-
-runtime_init_fail:
-    /* something went wrong, clean up */
-    runtime_destroy();
-    return false;
-}
-
-static void runtime_destroy(void)
-{
-    /* free all handles, but log those that are still in use */
-    for (int i = 0; i < MAX_HANDLES; i++) {
-        /* get the handle */
-        struct InterpHandle *handle = &handles[i];
-        /* if the handle is in use */
-        if (handle->is_used) {
-            DEBUG("runtime_wamr: handle %d still in use\n", i);
-            /* free the handle */
-            handle_destroy(handle);
-        }
-    }
-    handles_in_use = 0;
-
-    /* destroy the runtime */
-    wasm_runtime_destroy();
-
-    is_initialised = false;
 }
 
 static runtime_handle_t handle_init(void)
@@ -120,16 +86,22 @@ static runtime_handle_t handle_init(void)
         return NULL;
     }
 
-    if (handles_in_use == 0 && !runtime_init()) {
+    if (!runtime_init()) {
         DEBUG_PID("EE unable to init container runtime\n");
         return NULL;
     }
 
-    handles_in_use++;
+    if (wamr_env_init_env(&new_handle->env,
+                          (char *)new_handle->heap_buf,
+                          WAMR_HEAP_BUF_SIZE,
+                          WAMR_ERROR_BUF_SIZE) != 0) {
+        DEBUG_PID("EE unable to init container's wamr_env\n");
+        return NULL;
+    }
+
     new_handle->is_used = true;
 
     return new_handle;
-
 }
 
 static bool handle_destroy(runtime_handle_t handle)
@@ -140,27 +112,13 @@ static bool handle_destroy(runtime_handle_t handle)
         return false;
     }
 
-    /* the deinialization procedure is described here:
-     *     - wamr/doc/embed_wamr.md#the-deinitialization-procedure
+    /* note: we don't follow the wamr deinialization procedure (see the document
+     *       wamr/doc/embed_wamr.md#the-deinitialization-procedure), because all
+     *       memory used by wamr is stored into the handle and it is easier to
+     *       just set it to zero.
      */
 
-    if (h->exec_env != NULL) {
-        wasm_runtime_destroy_exec_env(h->exec_env);
-    }
-    if (h->module_instance != NULL) {
-        wasm_runtime_deinstantiate(h->module_instance);
-    }
-    if (h->module != NULL) {
-        wasm_runtime_unload(h->module);
-    }
-
-    handles_in_use--;
-
     memset(h, 0, sizeof(struct InterpHandle));
-
-    if (handles_in_use == 0) {
-        runtime_destroy();
-    }
 
     return true;
 }
@@ -172,79 +130,79 @@ runtime_handle_t runtime_create(memmgr_block_t *data, memmgr_block_t *code)
     /* we don't need data here */
     (void)data;
 
-    /* Generic error buffer into which potential errors can be written */
-    char error_buf[128];
-
     /* try to get a new handle. If not possible, just return NULL. */
     struct InterpHandle *new_handle = handle_init();
+    wamr_env_t *env = &new_handle->env;
 
     if (new_handle == NULL) {
+        DEBUG_PID("EE unable to get runtime handle\n");
+        goto container_create_fail;
+    }
+
+    /* register the native functions */
+    if (!register_natives(env)) {
+        DEBUG_PID("EE unable to register native function\n");
         goto container_create_fail;
     }
 
     /* Load the module from the bytecode */
-    new_handle->module = wasm_runtime_load(
-        code->ptr,
-        code->size,
-        error_buf,
-        sizeof(error_buf)
-        );
-    if (!new_handle->module) {
+    if (wamr_env_load_mod(env,
+                          code->ptr, code->size,
+                          CS4WAMR_MODULE_SLOT_ID) != 0) {
+        DEBUG_PID("EE unable to load wasm module: %s\n",
+                  GET_EXCEPTION(new_handle));
         goto container_create_fail;
     }
 
-    /* Instantiate the module */
-    new_handle->module_instance = wasm_runtime_instantiate(
-        new_handle->module,
-        0,  /* default stack size is not used with w_r_create_exec_env() */
-        0,  /* no further use of host managed heap size */
-        error_buf,
-        sizeof(error_buf)
-        );
-    if (!new_handle->module_instance) {
+    /* Instantiate the module and create wamr execution environment */
+    if (wamr_env_load_mod_inst(env,
+                               CS4WAMR_MODULE_SLOT_ID,
+                               CS4WAMR_INSTANCE_SLOT_ID,
+                               WAMR_STACK_SIZE) != 0) {
+        DEBUG_PID("EE unable to instantiate wasm module: %s\n",
+                  GET_EXCEPTION(new_handle));
         goto container_create_fail;
     }
-
-    /* Create an execution environment to go with our module instance */
-    new_handle->exec_env = wasm_runtime_create_exec_env(
-        new_handle->module_instance, STACK_SIZE);
-    if (!new_handle->exec_env) {
-        goto container_create_fail;
-    }
-
-    wasm_module_inst_t inst = new_handle->module_instance;
 
     /* Lookup the associated start, loop and stop functions */
-    new_handle->start_func = wasm_runtime_lookup_function(inst, "start");
-    new_handle->loop_func = wasm_runtime_lookup_function(inst, "loop");
-    new_handle->stop_func = wasm_runtime_lookup_function(inst, "stop");
+    if (wamr_env_load_func(env,
+                           CS4WAMR_INSTANCE_SLOT_ID,
+                           CS4WAMR_START_FUNC_SLOT_ID,
+                           "start") != 0) {
+        DEBUG_PID("EE unable to load the 'start' function: %s\n",
+                  GET_EXCEPTION(new_handle));
+        goto container_create_fail;
+    }
+    if (wamr_env_load_func(env,
+                           CS4WAMR_INSTANCE_SLOT_ID,
+                           CS4WAMR_LOOP_FUNC_SLOT_ID,
+                           "loop") != 0) {
+        DEBUG_PID("EE unable to load the 'loop' function: %s\n",
+                  GET_EXCEPTION(new_handle));
+        goto container_create_fail;
+    }
+    if (wamr_env_load_func(env,
+                           CS4WAMR_INSTANCE_SLOT_ID,
+                           CS4WAMR_STOP_FUNC_SLOT_ID,
+                           "stop") != 0) {
+        DEBUG_PID("EE unable to load the 'stop' function: %s\n",
+                  GET_EXCEPTION(new_handle));
+        goto container_create_fail;
+    }
+
+    wamr_env_unload_env();
 
     LOG_EXIT();
 
     return new_handle;
 
 container_create_fail:
-    /* determine what went wrong and log it */
-    if (!new_handle) {
-        DEBUG_PID("EE unable to get runtime handle\n");
-    }
-    else if (code->ptr == NULL) {
-        DEBUG_PID("EE unable to read wasm code\n");
-    }
-    else if (!new_handle->module) {
-        DEBUG_PID("EE unable to load wasm module: %s\n", error_buf);
-    }
-    else if (!new_handle->module_instance) {
-        DEBUG_PID("EE unable to instantiate wasm module: %s\n", error_buf);
-    }
-    else if (!new_handle->exec_env) {
-        DEBUG_PID("EE unable to create execution environment: %s\n", error_buf);
-    }
-    else {
-        DEBUG_PID("EE unknown error\n");
-    }
 
-    handle_destroy(new_handle);
+    if (new_handle != NULL)
+    {
+        handle_destroy(new_handle);
+    }
+    wamr_env_unload_env();
     LOG_EXIT();
     return NULL;
 }
@@ -253,16 +211,14 @@ void runtime_on_start(runtime_handle_t interp_handle)
 {
     struct InterpHandle *handle = (struct InterpHandle *)interp_handle;
 
-    bool call_success = wasm_runtime_call_wasm(
-        handle->exec_env,       /* exec_env */
-        handle->start_func,     /* function */
-        0,                      /* argc     */
-        NULL                    /* argv     */
-        );
-
-    if (!call_success) {
+    if (wamr_env_call_func(
+            &handle->env,
+            CS4WAMR_INSTANCE_SLOT_ID,
+            CS4WAMR_START_FUNC_SLOT_ID
+            ) != 0) {
         DEBUG_PID("Failed to call start: %s\n", GET_EXCEPTION(handle));
     }
+    wamr_env_unload_env();
 }
 
 int runtime_on_loop(runtime_handle_t interp_handle)
@@ -271,16 +227,16 @@ int runtime_on_loop(runtime_handle_t interp_handle)
 
     int32_t return_value = -1;
 
-    bool call_success = wasm_runtime_call_wasm(
-        handle->exec_env,           /* exec env */
-        handle->loop_func,          /* function */
-        1,                          /* argc     */
-        (uint32_t *)&return_value   /* argv     */
-        );
-
-    if (!call_success) {
+    if (wamr_env_call_func_with_args(
+            &handle->env,
+            CS4WAMR_INSTANCE_SLOT_ID,
+            CS4WAMR_LOOP_FUNC_SLOT_ID,
+            1,                          /* argc */
+            (uint32_t *)&return_value   /* argv */
+            ) != 0) {
         DEBUG_PID("Failed to call loop: %s\n", GET_EXCEPTION(handle));
     }
+    wamr_env_unload_env();
 
     return return_value;
 }
@@ -289,16 +245,14 @@ void runtime_on_stop(runtime_handle_t interp_handle)
 {
     struct InterpHandle *handle = (struct InterpHandle *)interp_handle;
 
-    bool call_success = wasm_runtime_call_wasm(
-        handle->exec_env,   /* exec_env */
-        handle->stop_func,  /* function */
-        0,                  /* argc     */
-        NULL                /* argv     */
-        );
-
-    if (!call_success) {
+    if (wamr_env_call_func(
+            &handle->env,
+            CS4WAMR_INSTANCE_SLOT_ID,
+            CS4WAMR_STOP_FUNC_SLOT_ID
+            ) != 0) {
         DEBUG_PID("Failed to call stop: %s\n", GET_EXCEPTION(handle));
     }
+    wamr_env_unload_env();
 }
 
 void runtime_on_finalize(runtime_handle_t interp_handle)
