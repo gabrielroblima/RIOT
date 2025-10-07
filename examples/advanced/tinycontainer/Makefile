@@ -60,13 +60,31 @@ USEMODULE += tinycontainer
 # Currently, TinyContainer has only been tested on native, dwm1001 and arduino-nano-33-ble
 BOARD_WHITELIST := dwm1001 arduino-nano-33-ble arduino-nano-33-ble-sense nrf52840dk nrf9160dk native
 
-ifneq (,$(filter wamr,$(TINYCONTAINER_RUNTIME)))
-export WAMR_CONFIG := $(abspath wamr_config.cmake)
-endif
-
 CFLAGS += -DTINYCONTAINER_NUMBER_OF_CONTAINERS=${NUMBER_OF_CONTAINERS}
 CFLAGS += -DTINYCONTAINER_MAX_SIZE_FOR_METADATA=${MAX_SIZE_FOR_METADATA}
 CFLAGS += -DTINYCONTAINER_MAX_SIZE_FOR_CONTAINER=${MAX_SIZE_FOR_CONTAINER}
+
+ifneq (,$(filter wamr,$(TINYCONTAINER_RUNTIME)))
+
+  # The wamr build configuration is defined in this file
+  export WAMR_CONFIG := $(abspath wamr_config.cmake)
+
+  # With wamr, cs4wamr modules is required
+  USEPKG += cs4wamr
+
+  # Two parameters is defined by cs4wamr modules.
+  # Here cs4wamr modules are configurated to manage 2 memory blocks and these
+  # blocks should be smaller or equal to 52 bytes.
+  # You should ensure that these values are consistent with the output of the
+  # build post-processing.
+  CS4WAMR_NUM ?= 2
+  CS4WAMR_SIZE ?= 52
+
+  # pass parameters to cs4wamr modules
+  CFLAGS += -DSTATIC_CONTEXT_SWITCHER_MAX_NUMBER_STATIC=$(CS4WAMR_NUM)
+  CFLAGS += -DSTATIC_CONTEXT_SWITCHER_MAX_STATIC_SIZE=$(CS4WAMR_SIZE)
+
+endif
 
 ifeq (1,$(TINYCONTAINER_NETWORK))
 
@@ -99,6 +117,24 @@ USEMODULE += xtimer
 
 SRC += $(wildcard *.c)
 include $(CURDIR)/io/Makefile.include
+
+# With wamr we are using cs4wamr to notably improve container isolation using
+# context switching between wamr instances. The generated ELF file is analysed
+# to find the memory blocks used to stored wamr global variables and register
+# it into the the ELF file.
+# This post-build task is defined below.
+ifneq (,$(filter wamr,$(TINYCONTAINER_RUNTIME)))
+
+PYTHON ?= python3
+
+all: cs4wamr
+
+cs4wamr: link
+	$(QQ)"$(PYTHON)" $(CS4WAMR_ELF_READER) \
+		--elf "$(ELFFILE)" \
+		--wamr "$(RIOTBASE)/build/pkg/wamr/"
+
+endif
 
 include $(RIOTBASE)/Makefile.include
 
