@@ -39,7 +39,7 @@ items = (
 )
 
 item = key => value
- 
+
 key: uint,
 value: bstr
 ```
@@ -73,44 +73,52 @@ import os
 import sys
 import textwrap
 
-CBOR_MKVS_TAG = 1833653843 # 6D4B5653 => mKVS
+CBOR_MKVS_TAG = 1833653843  # 6D4B5653 => mKVS
+
 
 class MKVSErrors:
-    FileNotFound      = type('FileNotFoundError', (Exception,), {})
-    FileAlreadyExist  = type('FileNotFoundError', (Exception,), {})
-    CouldNotSave      = type('CouldNotSaveError', (Exception,), {})
-    CouldNotLoad      = type('CouldNotLoadError', (Exception,), {})
-    InvalidFormat     = type('InvalidFormatError',(Exception,), {})
-    KeyNotFound       = type('KeyNotFoundError',  (Exception,), {})
-    DuplicateKey      = type('DuplicateKeyError', (Exception,), {})
+    FileNotFound = type('FileNotFoundError', (Exception,), {})
+    FileAlreadyExist = type('FileNotFoundError', (Exception,), {})
+    CouldNotSave = type('CouldNotSaveError', (Exception,), {})
+    CouldNotLoad = type('CouldNotLoadError', (Exception,), {})
+    InvalidFormat = type('InvalidFormatError', (Exception,), {})
+    KeyNotFound = type('KeyNotFoundError', (Exception,), {})
+    DuplicateKey = type('DuplicateKeyError', (Exception,), {})
+
 
 def check_args(args):
     """checks command-line arguments."""
     COMMANDS = {
-        'add':  {
+        'add': {
             'want_key': True,
-            'want_value': True },
+            'want_value': True
+        },
         'create': {
             'want_key': False,
-            'want_value': False },
+            'want_value': False
+        },
         'delete': {
             'want_key': True,
-            'want_value': False },
+            'want_value': False
+         },
         'list': {
             'want_key': False,
-            'want_value': False },
+            'want_value': False
+        },
         'update': {
             'want_key': True,
-            'want_value': True },
+            'want_value': True
+        },
     }
 
     cmd_args = COMMANDS[args.command]
 
-    if cmd_args['want_key'] == True and args.key is None:
+    if cmd_args['want_key'] is True and args.key is None:
         raise argparse.ArgumentTypeError("key argument is required")
 
-    if cmd_args['want_value'] == True and args.value is None:
+    if cmd_args['want_value'] is True and args.value is None:
         raise argparse.ArgumentTypeError("value argument is required")
+
 
 def handle_create(file_path):
     """Create an empty database stored encoded in mKVS in a new file."""
@@ -126,6 +134,7 @@ def handle_create(file_path):
             f"Error: Could not create new file '{file_path}' ({e})"
         )
 
+
 def handle_delete(file_path, key_str):
     """Delete an entry with the specified key from a mKVS file."""
     cbor_map = load_mkvs(file_path)
@@ -135,6 +144,7 @@ def handle_delete(file_path, key_str):
     if key_str in cbor_map:
         del cbor_map[key_str]
         store_mkvs(file_path, cbor_map)
+
 
 def handle_list(file_path):
     """List all items of a file encoded in mKVS."""
@@ -148,26 +158,30 @@ def handle_list(file_path):
             hex_value = binascii.hexlify(v).decode().upper()
             print(f"{k:>15}: h'{hex_value}'")
 
+
 def is_cmd(s):
-    cmds = { 'create', 'add', 'delete', 'list', 'update' }
+    cmds = {'create', 'add', 'delete', 'list', 'update'}
     if s not in cmds:
-        raise argparse.ArgumentTypeError(f"Command should be one of {cmds}");
-    return s;
+        raise argparse.ArgumentTypeError(f"Command should be one of {cmds}")
+    return s
+
 
 def is_hex_string(s):
     try:
         return binascii.unhexlify(s)
     except ValueError as e:
-        raise argparse.ArgumentTypeError("Invalid hexadecimal string");
+        raise argparse.ArgumentTypeError(f"Invalid hexadecimal string: {e}")
+
 
 def is_uint(s):
     try:
         number = int(s)
-    except:
-        raise argparse.ArgumentTypeError("Invalid unsigned integer")
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(f"Invalid unsigned integer: {e}")
     if number < 0:
         raise argparse.ArgumentTypeError("Invalid unsigned integer")
     return number
+
 
 def load_mkvs(file_path):
     """decode a file in mKVS format and return a map."""
@@ -180,15 +194,16 @@ def load_mkvs(file_path):
         with open(file_path, 'rb') as f:
             content = cbor2.load(f)
             if not (
-                isinstance(content, cbor2.CBORTag) and
-                content.tag == CBOR_MKVS_TAG and
-                isinstance (content.value, dict)
+                isinstance(content, cbor2.CBORTag)
+                and content.tag == CBOR_MKVS_TAG
+                and isinstance(content.value, dict)
             ):
                 raise MKVSErrors.InvalidFormat(
                     f"File '{file_path}' seems not in mKVS format.")
             return content.value
     except Exception as e:
         raise MKVSErrors.CouldNotLoad(f"Could not read file: {e}")
+
 
 def handle_set_key(file_path, key, hex_value, updating):
     "Add/update an entry in a mKVS file."""
@@ -197,12 +212,12 @@ def handle_set_key(file_path, key, hex_value, updating):
     if cbor_map is None:
         return
 
-    if updating == True and key not in cbor_map:
+    if updating is True and key not in cbor_map:
         raise MKVSErrors.KeyNotFound(
             f"Error: key '{key}' not found in '{file_path}'"
         )
 
-    if updating == False and key in cbor_map:
+    if updating is False and key in cbor_map:
         raise MKVSErrors.DuplicateKey(
             f"Error: key '{key}' already exist in '{file_path}'"
         )
@@ -210,6 +225,7 @@ def handle_set_key(file_path, key, hex_value, updating):
     cbor_map[key] = hex_value
 
     store_mkvs(file_path, cbor_map)
+
 
 def store_mkvs(file_path, data):
     """Encode a map into mKVS format to a file."""
@@ -219,6 +235,7 @@ def store_mkvs(file_path, data):
     except Exception as e:
         raise MKVSErrors.CouldNotSave(f"Error: Could not write file: {e}")
         sys.exit(1)
+
 
 def main(args):
 
@@ -246,11 +263,12 @@ def main(args):
         print(f"Error: Invalid or supported command '{args.command}'")
         sys.exit(1)
 
+
 def init():
     parser = argparse.ArgumentParser(description=textwrap.dedent("""\
         mKVS - mini Key Value Store
     """))
-    parser.add_argument('command', help = textwrap.dedent("""\
+    parser.add_argument('command', help=textwrap.dedent("""\
         One of 'create', 'list', 'add', 'update', or 'delete'
     """), type=is_cmd)
     parser.add_argument('file', help=textwrap.dedent("""\
@@ -264,6 +282,7 @@ def init():
     """), nargs='?', type=is_hex_string)
 
     return main(parser.parse_args())
+
 
 if __name__ == "__main__":
     raise SystemExit(init())

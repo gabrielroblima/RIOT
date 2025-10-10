@@ -15,7 +15,7 @@ header-includes:
   - \usepackage{fancyhdr}
   - \pagestyle{fancy}
   - \fancyhead[L]{}
-  - \fancyhead[C]{\texttt{Copyright (c) 2025 Orange} \\[2ex] 
+  - \fancyhead[C]{\texttt{Copyright (c) 2025 Orange} \\[2ex]
     TinyContainer\texttt{:} Example of how to calculate a Container Metadata}
   - \fancyhead[R]{}
 ---
@@ -43,10 +43,10 @@ For convenience it is represented here in JSON format:
                                           /* to open the endpoint.            */
 
       "peer-type": peer-type-local",      /* The endpoint goes to a local     */
-                                          /* ressource to the device.         */
+                                          /* resource to the device.          */
 
       "peer-endpoint-id: 10,              /* Identifier of the local          */
-                                          /* ressource to be used.            */
+                                          /* resource to be used.             */
 
       "direction": "both"                 /* Input and output operations are  */
                                           /* allowed to this endpoint.        */
@@ -86,7 +86,7 @@ as number $4$.
 
 ### Encoding of the Syscall Mask
 
-The cantainer is allowed to call all native function. Also, we need to set the 
+The cantainer is allowed to call all native function. Also, we need to set the
 value \texttt{h'FF'} as syscall mask.
 
 The syscall mask is encoded as a CBOR Web Token (CWT) with a claimset with just
@@ -557,7 +557,7 @@ Metadata_signed:
   Encryption (COSE): Structures and Process
 - \texttt{https://www.rfc-editor.org/rfc/rfc8392}, CBOR Web Token (CWT)
 
-## Online ressources
+## Online resources
 - \texttt{https://cbor.me/}, playground CBOR
 - \texttt{https://cyphr.me/ed25519\_tool/ed.html}, ED25519 signature calculator
 
@@ -783,4 +783,3 @@ Sig_structure = [
     payload : bst
 ]
 \end{verbatim}
-

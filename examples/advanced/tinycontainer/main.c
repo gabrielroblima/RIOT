@@ -75,7 +75,7 @@ static int search_value(const char *value, const char **array,
     /* searching the value string */
     for (index = 0; index < (int)array_size; index++) {
         size_t len = strlen(array[index]);
-        if(strlen(value) == len && strncmp(array[index], value, len) == 0) {
+        if (strlen(value) == len && strncmp(array[index], value, len) == 0) {
             return index;
         }
     }
@@ -147,7 +147,7 @@ static int cmd_unload(int argc, char **argv)
     uint8_t *uid = (uint8_t *)containers_name[index];
     size_t uid_len = strlen(containers_name[index]);
 
-    if(tinycontainer_unloadcontainer(uid, uid_len)) {
+    if (tinycontainer_unloadcontainer(uid, uid_len)) {
         printf("Container '%s' was unloaded\n", containers_name[index]);
     } else {
         printf("Error: could not unload container '%s'\n",
@@ -285,7 +285,7 @@ static int cmd_io(int argc, char** argv)
     }
 
     /* list sub-command */
-    if(strcmp(argv[1], "list") == 0) {
+    if (strcmp(argv[1], "list") == 0) {
         printf("List of registered containers:\n");
         list_array(endpoints_name, sizeof(endpoints_name) / sizeof(char*));
         return 0;
@@ -322,7 +322,7 @@ int main(void)
 {
     /* setup endpoints in IO driver */
 
-    for (unsigned int i = 0; i < sizeof(endpoints_id)/sizeof(uint32_t); i++) {
+    for (unsigned int i = 0; i < ARRAY_SIZE(endpoints_id); i++) {
         io_driver_add(endpoints_id[i], endpoints_read[i], endpoints_write[i]);
     }
     endpoints_init();

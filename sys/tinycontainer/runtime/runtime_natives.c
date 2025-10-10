@@ -56,7 +56,7 @@ static memmgr_block_t *get_data(void)
 
 void native_log(char *msg)
 {
-    if(msg[strlen(msg)-1] == '\n') {
+    if (msg[strlen(msg)-1] == '\n') {
         DEBUG("%s", msg);
     } else {
         DEBUG("%s\n", msg);
@@ -72,7 +72,7 @@ int32_t native_get_data(uint32_t key, uint8_t *buf, uint32_t size) {
     nanocbor_value_t db;
     nanocbor_decoder_init(&db, data->ptr, data->size);
     nanocbor_value_t items;
-    if(nanocbor_enter_map(&db, &items) < NANOCBOR_OK) {
+    if (nanocbor_enter_map(&db, &items) < NANOCBOR_OK) {
         /* invalid data format: a cbor map is required */
         return -1;
     }
@@ -82,26 +82,26 @@ int32_t native_get_data(uint32_t key, uint8_t *buf, uint32_t size) {
 
         /* first read the key */
         uint32_t item_key;
-        if(nanocbor_get_uint32(&items, &item_key) < NANOCBOR_OK) {
+        if (nanocbor_get_uint32(&items, &item_key) < NANOCBOR_OK) {
             /* could not get item key */
             return -1;
         }
 
         /* check if the item key is matching the searched key */
-        if(item_key == key) {
+        if (item_key == key) {
 
             /* the item key matched. Retrieving the item value */
             const uint8_t *item_value = NULL;
             size_t item_value_len = 0;
-            if(nanocbor_get_bstr(&items,
-                                 &item_value,
-                                 &item_value_len) < NANOCBOR_OK) {
+            if (nanocbor_get_bstr(&items,
+                                  &item_value,
+                                  &item_value_len) < NANOCBOR_OK) {
                 /* could not get item value */
                 return -1;
             }
 
             /* checks that the buffer size if large enough */
-            if(item_value_len > size) {
+            if (item_value_len > size) {
                 /* provided buffer isn't large enough */
                 return -1;
             }

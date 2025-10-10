@@ -50,7 +50,7 @@ void kill_callback(void* arg) {
         /* the thread can't be killed yet */
         if (watchdog->retries < watchdog->max_retries) {
             /* wait a little bit */
-            if(watchdog_trigger(watchdog, watchdog->retry_interval) != 0) {
+            if (watchdog_trigger(watchdog, watchdog->retry_interval) != 0) {
                 /* fallback to an altervative mitigation approach */
                 sched_change_priority(watchdog->thread, THREAD_PRIORITY_IDLE -1);
             }

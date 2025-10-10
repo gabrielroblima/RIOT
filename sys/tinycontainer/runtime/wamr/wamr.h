@@ -66,7 +66,7 @@ extern "C" {
 #define WAMR_HEAP_BUF_SIZE   (250 + 4800 * 1            /* wamr runtime     */ \
                               + WAMR_GLOBAL_SIZE        /* wamr globals     */ \
                               + WAMR_ERROR_BUF_SIZE     /* error buffer     */ \
-                              + 16 /* cs4wamr overhead */)
+                              + 32 /* cs4wamr overhead */)
 #endif /* TINYCONTAINER_WAMR_HEAP_BUF_SIZE */
 
 struct InterpHandle {

@@ -97,7 +97,7 @@ static int io_open(uint32_t endpoint_peer_id)
         return ep->fd;
     }
 
-    if(is_verbose) {
+    if (is_verbose) {
         printf("IO::%" PRIu32 ": ERROR: could not open\n",
                endpoint_peer_id);
     }
@@ -129,12 +129,12 @@ static int io_read(int fd, uint8_t *buffer, size_t buffer_size)
     ep_t * ep = search_epbyfd(fd);
 
     if (ep == NULL) {
-        if(is_verbose) {
+        if (is_verbose) {
             printf("IO:%d:: ERROR: read endpoint is not open", fd);
         }
         return -1;
     } else if (ep -> read == NULL) {
-        if(is_verbose) {
+        if (is_verbose) {
             printf("IO:%d:%" PRIu32 ": ERROR: no read() operation on this"
                    " endpoint!\n", fd, ep->id);
         }
@@ -170,12 +170,12 @@ static int io_write(int fd, uint8_t *buffer, size_t buffer_size)
     ep_t * ep = search_epbyfd(fd);
 
     if (ep == NULL) {
-        if(is_verbose) {
+        if (is_verbose) {
             printf("IO:%d:: ERROR: written endpoint is not open", fd);
         }
         return -1;
     } else if (ep -> write == NULL) {
-        if(is_verbose) {
+        if (is_verbose) {
             printf("IO:%d:%" PRIu32 ": ERROR: no write() operation on this"
                    " endpoint!\n", fd, ep->id);
         }

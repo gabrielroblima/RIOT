@@ -926,4 +926,3 @@ int32_t memmgr_getloopmaxcalls(int slot_id) {
 int32_t memmgr_getstopexeclimit(int slot_id) {
     return get_timing_constraint(slot_id, TIMING_STOP_EXEC_LIMIT);
 }
-

@@ -12,4 +12,3 @@ void byte_counter_init(void);
 int byte_counter_read(uint8_t* buffer, size_t buffer_size);
 int byte_counter_write(uint8_t* buffer, size_t buffer_size);
 int byte_counter_cmd(int argc, char** argv);
-

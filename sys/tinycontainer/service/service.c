@@ -86,7 +86,7 @@ static void reset_container(int slot_id)
      *     memset(&containers[slot_id], 0, sizeof(container_t));
      *
      * Currently this function is called in the runtime scope where the thread
-     * stack included in the container stucture is, firstly managed by the
+     * stack included in the container structure is, firstly managed by the
      * riot scheduler and, secondly, protected by the MPU.
      *
      * Hence, we could not just clear all the container structure. Also, until a
