@@ -6,12 +6,21 @@
 # General Public License v2.1. See the file LICENSE in the top level
 # directory for more details.
 
-# wamr_env
-ifneq (,$(filter wamr_env,$(USEMODULE)))
-include $(PKGDIRBASE)/cs4wamr/src/modules/wamr_env/Makefile.dep
+# The dependency process requires immediate access to module Makefiles from
+# external repositories, as these files are essential for building the
+# dependency graph and associated build rules. However, since RIOT package
+# download occurs after constructing the dependency graph, we must start the
+# build early so that these module Makefiles are taken into account.
+ifneq ($(REMOTE_REPO),1)
+  _ := $(shell $(MAKE) -C "$(RIOTBASE)/pkg/cs4wamr" prepare >&2)
 endif
 
-# multi_static
-ifneq (,$(filter static_context_switcher,$(USEMODULE)))
-#include $(PKGDIRBASE)/cs4wamr/src/modules/static_context_switcher/Makefile.dep
+REPO_DIR := $(PKGDIRBASE)/cs4wamr/src/modules
+
+ifneq ($(strip $(wildcard $(REPO_DIR)/*)),)
+  ifeq ($(filter cs4wamr,$(EXTERNAL_MODULE_DIRS)),)
+    EXTERNAL_MODULE_DIRS += $(PKGDIRBASE)/cs4wamr/src/modules
+  endif
+else
+  $(error External repository was not properly installed!)
 endif

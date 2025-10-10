@@ -6,16 +6,4 @@
 # General Public License v2.1. See the file LICENSE in the top level
 # directory for more details.
 
-INCLUDES += -I$(PKGDIRBASE)/cs4wamr/src/modules/include
-
-# multi_static
-ifneq (,$(filter static_context_switcher,$(USEMODULE)))
-DIRS += $(PKGDIRBASE)/cs4wamr/src/modules/static_context_switcher
-endif
-
-# multi_static
-ifneq (,$(filter wamr_env,$(USEMODULE)))
-DIRS += $(PKGDIRBASE)/cs4wamr/src/modules/wamr_env
-endif
-
 CS4WAMR_ELF_READER=$(PKGDIRBASE)/cs4wamr/src/elf-reader/reader.py

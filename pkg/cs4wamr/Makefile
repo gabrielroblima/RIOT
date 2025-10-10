@@ -12,4 +12,8 @@ PKG_VERSION = 805eaed84ecf545ed003d47c517b7a4c8e0956c6
 PKG_LICENSE = MIT
 
 include $(RIOTBASE)/pkg/pkg.mk
+
 all:
+	# It seems required to create the module package directory to avoid
+	# having a post-build complaint about an unknown module.
+	mkdir -p $(PKG_BUILD_DIR)
