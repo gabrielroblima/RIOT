@@ -14,6 +14,7 @@
  * @brief       TinyContainer example
  *
  * @author      Samuel Legouix <samuel.legouix@orange.com>
+ * @author      Bastien BUIL <bastien.buil@orange.com>
  *
  * @}
  */
@@ -26,6 +27,7 @@
 #include "shell.h"
 #include "xtimer.h"
 #include "kernel_defines.h"
+#include "riot_profiler.h"
 
 #if IS_USED(MODULE_GCOAP)
 #include "coap_server.h"
@@ -306,6 +308,14 @@ static int cmd_io(int argc, char** argv)
     return 0;
 }
 
+static int cmd_profiler_flush(int argc, char** argv)
+{
+    (void)argc;
+    (void)argv;
+    RIOT_PROFILER_FLUSH();
+    return 0;
+}
+
 static const shell_command_t shell_commands[] = {
     { "list",   "list registered containers",    cmd_list },
     { "load",   "load a container",              cmd_load },
@@ -315,6 +325,7 @@ static const shell_command_t shell_commands[] = {
     { "status", "status of a loaded container",  cmd_status },
     { "wait",   "let the container run a while", cmd_wait },
     { "io",     "update endpoint",               cmd_io },
+    { "profilerflush", "flush profiler information", cmd_profiler_flush },
     { NULL, NULL, NULL }
 };
 

@@ -1,0 +1,119 @@
+{
+    "$defs": {
+        "EventName": {
+            "type": "string"
+        },
+        "SpanName": {
+            "type": "string"
+        },
+        "ProfilerRule": {
+            "type": "object",
+            "oneOf": [
+                {
+                    "title": "MatchWithPrevious",
+                    "properties": {
+                        "ruleType": {
+                            "type": "string",
+                            "const": "MatchWithPrevious"
+                        },
+                        "startEvent": {
+                            "$ref": "#/$defs/EventName"
+                        },
+                        "endEvent": {
+                            "$ref": "#/$defs/EventName"
+                        },
+                        "spanName": {
+                            "$ref": "#/$defs/SpanName"
+                        }
+                    },
+                    "required": [
+                        "startEvent",
+                        "endEvent",
+                        "spanName"
+                    ],
+                    "additionalProperties": false
+                },
+                {
+                    "title": "MatchWithPreviousUnless",
+                    "properties": {
+                        "ruleType": {
+                            "type": "string",
+                            "const": "MatchWithPreviousUnless"
+                        },
+                        "startEvent": {
+                            "$ref": "#/$defs/EventName"
+                        },
+                        "endEvent": {
+                            "$ref": "#/$defs/EventName"
+                        },
+                        "unlessEvent": {
+                            "$ref": "#/$defs/EventName"
+                        },
+                        "spanName": {
+                            "$ref": "#/$defs/SpanName"
+                        }
+                    },
+                    "required": [
+                        "startEvent",
+                        "endEvent",
+                        "unlessEvent",
+                        "spanName"
+                    ],
+                    "additionalProperties": false
+                },
+                {
+                    "title": "MathRuleAsInstant",
+                    "properties": {
+                        "ruleType": {
+                            "type": "string",
+                            "const": "MathRuleAsInstant"
+                        },
+                        "subrule": {
+                            "$ref": "#/$defs/ProfilerRule"
+                        }
+                    },
+                    "required": [
+                        "subrule"
+                    ],
+                    "additionalProperties": false
+                },
+                {
+                    "title": "MathRuleBetween",
+                    "properties": {
+                        "ruleType": {
+                            "type": "string",
+                            "const": "MathRuleBetween"
+                        },
+                        "subrule": {
+                            "$ref": "#/$defs/ProfilerRule"
+                        },
+                        "parentStartEvent": {
+                            "$ref": "#/$defs/EventName"
+                        },
+                        "parentEndEvent": {
+                            "$ref": "#/$defs/EventName"
+                        }
+                    },
+                    "required": [
+                        "subrule",
+                        "parentStartEvent",
+                        "parentEndEvent"
+                    ],
+                    "additionalProperties": false
+                }
+            ],
+            "required": [
+                "ruleType"
+            ]
+        }
+    },
+    "type": "object",
+    "properties": {
+        "rules": {
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/ProfilerRule"
+            }
+        }
+    }
+}

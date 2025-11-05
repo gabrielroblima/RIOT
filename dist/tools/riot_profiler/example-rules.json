@@ -1,0 +1,11 @@
+{
+    "$schema": "./rules.schema.json",
+    "rules": [
+        {
+            "ruleType": "MatchWithPrevious",
+            "startEvent": "SPAN_START",
+            "endEvent": "SPAN_END",
+            "spanName": "spanLevel1;spanLevel2"
+        }
+    ]
+}

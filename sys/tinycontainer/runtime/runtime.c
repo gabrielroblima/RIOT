@@ -15,6 +15,7 @@
  * @brief       TinyContainer Runtime sub-module implementation
  *
  * @author      Samuel legouix <samuel.legouix@orange.com>
+ * @author      Bastien BUIL <bastien.buil@orange.com>
  *
  * @}
  */
@@ -27,6 +28,7 @@
 #include "tinycontainer/memmgr/memmgr_runtime.h"
 #include "tinycontainer/service/service_runtime.h"
 #include "tinycontainer/security/watchdog/watchdog.h"
+#include "riot_profiler.h"
 
 #include "ztimer.h"
 
@@ -42,6 +44,7 @@ void *runtime_handler(void *arg)
 
     /* retrieve the data and code part of the container */
 
+    RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_THREAD_CREATED");
     memmgr_block_t *data = &shared_memory->ro.data;
     memmgr_block_t *code = &shared_memory->ro.code;
 
@@ -54,6 +57,8 @@ void *runtime_handler(void *arg)
     /* create the container runtime */
 
     runtime_handle_t handle = runtime_create(data, code);
+
+    RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_LOADED");
 
     if (!handle) {
         DEBUG("runtime_handler: failed to create container runtime\n");
@@ -73,7 +78,9 @@ void *runtime_handler(void *arg)
         runtime_on_finalize(handle);
         return NULL;
     }
+    RIOT_PROFILER_LOG("TINYCONTAINER_RUNTIME_STARTED");
     runtime_on_start(handle);
+    RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_STARTED");
     watchdog_reset(&watchdog);
 
     /* note: The documentation said that the clock shall be acquired.
@@ -91,7 +98,9 @@ void *runtime_handler(void *arg)
             runtime_on_finalize(handle);
             return NULL;
         }
+        RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_BEFORE_LOOP");
         int ret = runtime_on_loop(handle);
+        RIOT_PROFILER_LOG("TINYCONTAINER_CONTAINER_LOOP");
         watchdog_reset(&watchdog);
 
         /* to loop or not to loop... */
@@ -111,6 +120,7 @@ void *runtime_handler(void *arg)
     watchdog_reset(&watchdog);
 
     runtime_on_finalize(handle);
+    RIOT_PROFILER_LOG("TINYCONTAINER_RUNTIME_STOPPED");
 
     return NULL;
 }
