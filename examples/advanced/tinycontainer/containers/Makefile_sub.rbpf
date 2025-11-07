@@ -4,5 +4,5 @@
 # General Public License v2.1. See the file LICENSE in the top level
 # directory for more details.
 
-RIOTBASE ?= $(CURDIR)/../../../..
+RIOTBASE ?= $(CURDIR)/../../../../..
 include $(RIOTBASE)/makefiles/rbpf.inc.mk
