@@ -58,7 +58,7 @@ endif
 USEMODULE += tinycontainer
 
 # Currently, TinyContainer has only been tested on native, dwm1001 and arduino-nano-33-ble
-BOARD_WHITELIST := dwm1001 arduino-nano-33-ble arduino-nano-33-ble-sense nrf52840dk nrf9160dk native
+BOARD_WHITELIST := dwm1001 arduino-nano-33-ble arduino-nano-33-ble-sense nrf52840dk nrf9160dk native32
 
 CFLAGS += -DTINYCONTAINER_NUMBER_OF_CONTAINERS=${NUMBER_OF_CONTAINERS}
 CFLAGS += -DTINYCONTAINER_MAX_SIZE_FOR_METADATA=${MAX_SIZE_FOR_METADATA}
