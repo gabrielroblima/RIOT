@@ -149,7 +149,7 @@ static int io_read(int fd, uint8_t *buffer, size_t buffer_size)
                 printf("%02X ", buffer[i]);
             }
             printf("\n");
-            printf("IO:%d:%" PRIu32 ": %d bytes of %d have been read\n",
+            printf("IO:%d:%" PRIu32 ": %d bytes of %zu have been read\n",
                    fd, ep->id,
                    ret, buffer_size);
         }
@@ -158,7 +158,7 @@ static int io_read(int fd, uint8_t *buffer, size_t buffer_size)
 
     if (is_verbose) {
         printf("IO:%d:%" PRIu32 ": ERROR: "
-               "%d was returned when trying to read %d bytes\n",
+               "%d was returned when trying to read %zu bytes\n",
                fd, ep->id, ret, buffer_size);
     }
 
@@ -190,7 +190,7 @@ static int io_write(int fd, uint8_t *buffer, size_t buffer_size)
                 printf("%02X ", buffer[i]);
             }
             printf("\n");
-            printf("IO:%d:%" PRIu32 ": %d bytes of %d have been written\n",
+            printf("IO:%d:%" PRIu32 ": %d bytes of %zu have been written\n",
                    fd, ep->id,
             ret, buffer_size);
         }
@@ -199,7 +199,7 @@ static int io_write(int fd, uint8_t *buffer, size_t buffer_size)
 
     if (is_verbose) {
         printf("IO:%d:%" PRIu32 ": ERROR: "
-               "%d was returned when trying to write %d bytes\n",
+               "%d was returned when trying to write %zu bytes\n",
                fd, ep->id, ret, buffer_size);
     }
 
