@@ -47,7 +47,7 @@ static void *get_caller_context(void)
 {
     uint32_t *pctx = (uint32_t *)get_secure_context();
 
-    return (void *)pctx[0];
+    return (void *)(uintptr_t)pctx[0];
 }
 
 /* retrieve the callee context which is the second element of the secure
@@ -57,7 +57,7 @@ static void *get_callee_context(void)
 {
     uint32_t *pctx = (uint32_t *)get_secure_context();
 
-    return (void *)pctx[1];
+    return (void *)(uintptr_t)pctx[1];
 }
 
 /* retrieve the caller callback which is the third element of the secure
@@ -65,9 +65,9 @@ static void *get_callee_context(void)
  */
 static sthread_callback_t get_caller_callback(void)
 {
-    uint32_t *pctx = (uint32_t *)get_secure_context();
+    uint32_t *pctx = (uint32_t *)(uintptr_t)get_secure_context();
 
-    return (sthread_callback_t)pctx[2];
+    return (sthread_callback_t)(uintptr_t)pctx[2];
 }
 
 /* the secure wrapper:
@@ -133,7 +133,7 @@ static uintptr_t secure_context_address(char *stack, int stacksize)
 
     uintptr_t top_of_tbc = (uintptr_t)stack + stacksize + sizeof(thread_t);
 
-    DEBUG("[%d] -- sthread:secure context address 0x%#x\n",
+    DEBUG("[%d] -- sthread:secure context address 0x%#" PRIxPTR "\n",
           thread_getpid(), top_of_tbc);
 
     DEBUG("[%d] <- sthread:secure_context_address()\n", thread_getpid());
@@ -166,11 +166,11 @@ kernel_pid_t sthread( void *caller_context,
     context = (uint32_t *)secure_context_address(stack, stacksize);
 
     /* save the secure context on top of the stack */
-    *context = (uint32_t)caller_context;
+    *context = (uint32_t)(uintptr_t)caller_context;
     context++;
-    *context = (uint32_t)callee_context;
+    *context = (uint32_t)(uintptr_t)callee_context;
     context++;
-    *context = (uint32_t)caller_callback;
+    *context = (uint32_t)(uintptr_t)caller_callback;
 
     /* call the thread*/
     /* HACK: the following ugly cast on task_func is required for the native
