@@ -3,26 +3,27 @@ tinycontainer
 
 This application example demonstrates how to use TinyContainer.
 
+
 Use Cases
 =========
 
-This example supports two use cases:
+This example supports two primary use cases:
 
-* **built-in container management**, utilizing a shell UI and statically
-  links containers.
-* **OTA container management**, leveraging CoAP messages over the IPv6/BLE
-  network stack supported by RIOT
+* **built-in container management**, in which containers are handles through the
+  RIOT shell using a static list of containers that have been linked into the
+  firmware.
+* **OTA container management**, in which containers are controlled over the air
+  using CoAP on the RIOT IPv6/BLE stack.
+
 
 Usage
 =====
 
-To ease all operations we provide a cli tool named `tinycontainerctl`. It can be
-used to:
+To ease all operations, we provide a CLI tool named **`tinycontainerctl`**. It
+can be used to:
 
 * Configure TinyContainer
-* Create containers
-* Create endpoints
-* Create io drivers
+* Create containers, endpoints, and I/O drivers
 * Manage container data
 * Build and flash the system
 
@@ -35,46 +36,57 @@ To list all available commands, simply execute it without any arguments:
 Below are the commands to run the default example on a dwm1001 board:
 
 ```
+# Initialiaze the default build configuration
 ./tinycontainerctl setup init default
+
+# Build, flash, and open a serial terminal
 ./tinycontainerctl generate all flash term
 ```
 
 For another board just add a `BOARD=<board_name>` directive on the command
 line.
 
+> In addition to RIOT build dependencies, Tinycontainer requires having
+>
+> - the **version 4.4** or later of **GNU Make**.
+> - the **version 9.0.0008** or later of **xxd** as provided by the **vim**
+>   project.
+
+
 The example adds several TinyContainer commands to the shell prompt:
 
 * _list_, to display built-in containers
 * _load_, to load a container
 * _unload_, to unload a container
-* _start_, to start running it
-* _stop_, to halt the container
-* _status_, to check if a container is running
-* _wait_, to allow the container run for a while
+* _start_, to start a container
+* _stop_, to stop a running container
+* _status_, to query the running state
 
-You can also use the _ps_ command to display a table of threads.
+You can also use some usual RIOT commands like _ps_ to show a thread table.
+
 
 Container definition
 ====================
 
-In contrast to Docker, TinyContainer provides minimalist, lightweight containers
+In contrast to Docker, TinyContainer offers minimalist, lightweight containers
 with a security-first design, specifically engineered for constrained devices.
-
-First, TinyContainer was not designed to allow the creation of multiple
-container *instances* from a single container *image*. Indeed, only one
-*container identifier* serves both to identify the container *image* and its
-*instance*.
 
 A container *image* consists of three layers:
 
 - **The code layer**, which provides the container logic and must implement
   three entry points: `on_start`, `on_loop`, and `on_stop`.
-- **The data layer**, is a key-value store encoded in CBOR.
-- **The metadata layer**, defines the container's runtime configuration
+- **The data layer**, a key-value store encoded in CBOR.
+- **The metadata layer**, which defines the container's runtime configuration
   (UID, resources, endpoints, access tokens, scheduling constraints).
 
-Note that while the code and data layers can be reused across containers, the
-metadata layer uniquely defines each container instance.
+While the code and data layers can be reused across containers, the metadata
+layer uniquely defines each container instance.
+
+Note that TinyContainer was not designed to allow the creation of multiple
+container *instances* from a single container *image*. Indeed, only one
+*container identifier* serves both to identify the container *image* and its
+*instance*.
+
 
 Container Data Management
 -------------------------
@@ -84,9 +96,10 @@ CBOR. You can manage it using the command-line utility `tinycontainerctl`.
 
 Before use, ensure you have installed the **mKVS** tool bundled with
 TinyContainer (locate at RIOT path: `dist/tools/mKVS`). This tool is written in
-python can be installed using `pip`:
+python, and can be installed using `pip`:
 
 ```shell
+# Install mKVS
 $ cd <RIOT_ROOT>/dist/tools/mKVS
 $ pip install .
 ```
@@ -95,108 +108,59 @@ Once installed, you can use `tinycontainerctl`. For instance to list
 a container's data store, run:
 
 ```shell
+# Exemple: list data for a container
 $ ./tinycontainerctl container data simple_container list
 ```
+
 
 Supported Boards
 ================
 
-The tables below show the number of containers supported under different
-configurations for each supported boards.
+TinyContainer should be able to built on any board that has an Arm Cortex-M MCU.
+This example is known to compile on following RIOT targets:
 
-The first characters can be:
+- `arduino-nano-33-ble`
+- `arduino-nano-33-ble-sense`
+- `dwm1001`
+- `native32`
+- `nrf52840dk`
+- `nrf9160dk`
 
-- '1', if we have successfully tested the configuration with at least one
-  container.
-- '.' if we have successfully built the configuration with at least one
-  container.
-- 'x' if the configuration could not run on at least one container.
+The number of container slots that a board can managed is limited by the amount
+of RAM that can be assigned to them. This depends mainly on the amount of RAM
+available on the board, the choosen slot size, or the RIOT features that are
+activated.
 
-The second characters use the symbol '2', '.' and 'x' in a similar way. And so
-on for next characters.
+To illustrate, here are some possible configurations, assuming the default slot
+size of 2 KB (1 KB for the data layer and 1 KB for container binary):
 
-with network and crypto deactivated
------------------------------------
+- **1 container slot**, with network support and PSA cryptographic activated, on
+  a **dwm1001** board with 64 KB of RAM.
+- **4 container slots**, without network support and PSA cryptographic
+  activated, on a **dwm1001** board with 64 KB of RAM.
+- **8 container slots**, with network support and PSA cryptographic activated,
+  on an **Arduino Nano 33** board with 256 KB of RAM.
 
-| Board                     | WebAssembly  | rBPF         | Jerryscript  |
-|---------------------------|:------------:|:------------:|:------------:|
-| native                    | `........`   | `........`   | `........`   |
-| dwm1001                   | `1.....xx`   | `........`   | `........`   |
-| nrf52840dk                | `........`   | `........`   | `........`   |
-| arduino-nano-33-ble       | `1.......`   | `........`   | `........`   |
-| arduino-nano-33-ble-sense | `........`   | `........`   | `........`   |
-| nrf9160dk                 | `........`   | `........`   | `........`   |
-| others                    | :x:          | :x:          | :x:          |
-
-with network deactivated and crypto activated
----------------------------------------------
-
-| Board                     | WebAssembly  | rBPF         | Jerryscript  |
-|---------------------------|:------------:|:------------:|:------------:|
-| native                    | `........`   | `........`   | `........`   |
-| dwm1001                   | `1.....xx`   | `........`   | `........`   |
-| nrf52840dk                | `........`   | `........`   | `........`   |
-| arduino-nano-33-ble       | `xxxxxxxx`   | `xxxxxxxx`   | `xxxxxxxx`   |
-| arduino-nano-33-ble-sense | `xxxxxxxx`   | `xxxxxxxx`   | `xxxxxxxx`   |
-| nrf9160dk                 | `........`   | `........`   | `........`   |
-| others                    | :x:          | :x:          | :x:          |
-
-with network activated and crypto deactivated
-------------------------------------------------
-
-| Board                     | WebAssembly  | rBPF         | Jerryscript  |
-|---------------------------|:------------:|:------------:|:------------:|
-| native                    | `xxxxxxxx`   | `xxxxxxxx`   | `xxxxxxxx`   |
-| dwm1001                   | `1.....xx`   | `........`   | `........`   |
-| nrf52840dk                | `........`   | `........`   | `........`   |
-| arduino-nano-33-ble       | `........`   | `........`   | `........`   |
-| arduino-nano-33-ble-sense | `........`   | `........`   | `........`   |
-| nrf9160dk                 | `xxxxxxxx`   | `xxxxxxxx`   | `xxxxxxxx`   |
-| others                    | :x:          | :x:          | :x:          |
-
-with network and crypto activated
----------------------------------
-
-| Board                     | WebAssembly  | rBPF         | Jerryscript  |
-|---------------------------|:------------:|:------------:|:------------:|
-| native                    | `xxxxxxxx`   | `xxxxxxxx`   | `xxxxxxxx`   |
-| dwm1001                   | `..xxxxxx`   | `....xxxx`   | `xxxxxxxx`   |
-| nrf52840dk                | `........`   | `........`   | `........`   |
-| arduino-nano-33-ble       | `xxxxxxxx`   | `xxxxxxxx`   | `xxxxxxxx`   |
-| arduino-nano-33-ble-sense | `xxxxxxxx`   | `xxxxxxxx`   | `xxxxxxxx`   |
-| nrf9160dk                 | `xxxxxxxx`   | `xxxxxxxx`   | `xxxxxxxx`   |
-| others                    | :x:          | :x:          | :x:          |
-
-Security
-========
-
-> [!WARNING]
-> **The current implementation of TinyContainer crypto backend should not be
-> used as is.**
->
-> The crypto backend is still under development and may contain vulnerabilities
-> or incomplete features. Additionally, the current code includes a hard-coded
-> cryptographic key, which poses a significant security risk. Please refrain
-> from using it in production environments until further notice.
 
 Metadata and CWT
 ----------------
 
-TinyContainer shall be provided with a well formatted Metadata. Please refer to
+TinyContainer shall be provided with a well formatted metadata. Please refer to
 the file under `sys/tinycontainer/metadata/doc`. An
-[extensive explation](containers/simple_container/simple_container.md) of how to
-construct metadata is provided for the WAMR example `simple_example`.
+[extensive explanation](containers/simple_container/simple_container.md) of how
+to construct metadata is provided for the WAMR example `simple_example`.
 
 Container Metadata depends on validation of some
 [Cbor Web Token](https://www.rfc-editor.org/info/rfc8392). TinyContainer
-currently only support CWT of type `COSE_Sign1` signed using ED25519 algorithm
+currently only supports CWT of type `COSE_Sign1` signed using ED25519 algorithm
 with a statically linked master key that is defined in the file
 `sys/tinycontainer/security/ed25519.h`.
 
-Cryptographic Algorithm
+
+Cryptographic algorithm
 -----------------------
 
-TinyContainer supports/uses the following algorithms:
+TinyContainer implements the following algorithms:
 
 ### Hash
 
@@ -230,17 +194,19 @@ crypto backend. Also, you are not allowed to provide any invalid metadata, such
 as a non signed CWT.
 
 The *PSA* cryptographic backend uses RIOT implementation of [PSA Cryptographic
-API](https://doc.riot-os.org/group__sys__psa__crypto.html). To used this cryptographic backend you have to setup it manually:
+API](https://doc.riot-os.org/group__sys__psa__crypto.html). To use this
+cryptographic backend you have to set up it manually:
 
 ```
-./tinycontainerctl setup set crypto on
+./tinycontainerctl setup set crypto psa
 ```
+
 
 Networking
 ==========
 
 By default, the network isn't activated. To build with networking capability,
-configure it with following command:
+configure it with the following command:
 
 ```
 ./tinycontainerctl setup set network on
@@ -250,8 +216,9 @@ Once activated, the device announces itself using the string
 _TinyContainerNetwork_ as BLE node ID and can be remotely managed through CoAP
 commands.
 
-The supported CoAP commands are describes in the file
+The supported CoAP commands are described in the file
 ```TinyContainerNetwork.md```.
+
 
 License
 =======
@@ -261,3 +228,4 @@ Copyright (C) 2023-2025 Orange
 This file is subject to the terms and conditions of the GNU Lesser
 General Public License v2.1. See the file LICENSE in the top level
 directory for more details.
+
