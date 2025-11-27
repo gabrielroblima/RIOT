@@ -130,9 +130,12 @@ PYTHON ?= python3
 all: cs4wamr
 
 cs4wamr: link
-	$(QQ)"$(PYTHON)" $(CS4WAMR_ELF_READER) \
+	$(Q)"$(PYTHON)" $(CS4WAMR_ELF_READER) \
 		--elf "$(ELFFILE)" \
+		--ignored-symbols-file cs4wamr-symbols.txt \
+		--max-group-size $(CS4WAMR_SIZE) \
 		--wamr "$(RIOTBASE)/build/pkg/wamr/"
+	$(Q)$(OBJCOPY) $(OFLAGS) -Obinary $(ELFFILE) $(BINFILE)
 
 endif
 
