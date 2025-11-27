@@ -8,7 +8,7 @@
 
 PKG_NAME    = cs4wamr
 PKG_URL     = https://github.com/Orange-OpenSource/cs4wamr
-PKG_VERSION = 805eaed84ecf545ed003d47c517b7a4c8e0956c6
+PKG_VERSION = a8dc0dbaefc3402703dc6232a4b02837ab26fe18
 PKG_LICENSE = MIT
 
 include $(RIOTBASE)/pkg/pkg.mk

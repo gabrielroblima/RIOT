@@ -11,9 +11,7 @@
 # dependency graph and associated build rules. However, since RIOT package
 # download occurs after constructing the dependency graph, we must start the
 # build early so that these module Makefiles are taken into account.
-ifneq ($(REMOTE_REPO),1)
-  _ := $(shell $(MAKE) -C "$(RIOTBASE)/pkg/cs4wamr" prepare >&2)
-endif
+_ := $(shell $(MAKE) -C "$(RIOTBASE)/pkg/cs4wamr" prepare >&2)
 
 REPO_DIR := $(PKGDIRBASE)/cs4wamr/src/modules
 
