@@ -1,0 +1,29 @@
+#  Copyright (C) 2025 Orange
+#
+# This file is subject to the terms and conditions of the GNU Lesser
+# General Public License v2.1. See the file LICENSE in the top level
+# directory for more details.
+#
+# @author      Gabriel Roberto Lima <gabrielrobertolima@gmail.com>
+
+[project]
+name = "tc_metadata_gen"
+version = "1.0.0"
+description = "Metadata generator for tinycontainer"
+authors = [
+  { name = "Gabriel Roberto Lima", email = "gabrielrobertolima@gmail.com"}
+]
+maintainers = [
+  { name = "Gabriel Roberto Lima", email = "gabrielrobertolima@gmail.com"}
+]
+license = { text = "LGPL-2.1" }
+requires-python = ">=3.13.7"
+dependencies = [
+  "cbor2",
+  "cryptography"
+]
+
+[project.urls]
+Homepage = "https://opensource.orange.com/fr/langages-fr/c-fr/tinycontainer/"
+Repository =
+"https://github.com/Orange-OpenSource/RIOT/tree/tinycontainer/dist/tools/tc_metadata_gen"
