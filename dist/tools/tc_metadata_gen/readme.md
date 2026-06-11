@@ -66,3 +66,12 @@ pip install -r requirements.txt
 ```bash
 python3 tc_metadata_gen /path/to/container
 ```
+
+License
+-------------------------
+Copyright (C) 2026 Orange
+
+This file is subject to the terms and conditions of the GNU Lesser
+General Public License v2.1. See the file LICENSE in the top level
+directory for more details.
+
